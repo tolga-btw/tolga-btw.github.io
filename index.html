@@ -46,6 +46,7 @@
   nav a:hover, nav a:focus-visible { color:var(--red); border-color:var(--red); outline:none; }
 
   footer { position:fixed; bottom:16px; left:0; right:0; text-align:center; font-size:11px; color:#333; }
+  nav a .pic { fill:var(--red); }
 
   /* oyun: ekranın ortasında bir şerit */
   #game {
@@ -129,6 +130,9 @@
       </a>
       <a href="https://open.spotify.com/user/31unyrcjbadrgx5rvxdpr65el3tm" target="_blank" rel="noopener" aria-label="Spotify">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.6 12.6c2.8-.8 5.6-.5 8 .8"/><path d="M8.2 15.5c2.1-.5 4.2-.3 6 .6"/></svg>
+      </a>
+      <a href="/muse/" aria-label="müze" title="müze">
+        <svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h12v1H0zM0 10h12v1H0zM0 2h1v8H0zM11 2h1v8h-1z"/><path class="pic" d="M2 9V8h1V7h1V6h1v1h1v1h1V7h1V6h1v1h1v2z"/><rect class="pic" x="3" y="3" width="2" height="2"/></svg>
       </a>
     </nav>
   </main>
@@ -330,6 +334,7 @@ const SFX = (() => {
 const game = document.getElementById('game');
 const stage = document.getElementById('stage');
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
 const hiEl = document.getElementById('hi'), scEl = document.getElementById('sc'), msg = document.getElementById('msg');
 
 // sprite'ları bir kez çiz
@@ -512,7 +517,7 @@ function step(dt) {
     state = 'over'; overAt = performance.now(); SFX.hit();
     if (!cheated && score > hi) { hi = score; localStorage.setItem('dawshan-hi', Math.floor(hi)); }
     hiEl.textContent = pad(hi);
-    say('<big>OYUN BİTTİ</big>' + (cheated ? 'hile açıktı, rekor kaydedilmedi<br>' : '') + 'tekrar: <b>boşluk</b> / dokun');
+    say('<big>OYUN BİTTİ</big>' + (cheated ? 'hile açıktı, rekor kaydedilmedi<br>' : '') + 'tekrar: ' + (TOUCH ? '<b>dokun</b>' : '<b>boşluk</b> / dokun'));
   }
   scEl.textContent = pad(score);
   renderPw();
@@ -577,14 +582,15 @@ window.tavsan = {
     console.log('%ctavsan.olumsuz()  %c→ sonsuz ölümsüzlük (aç/kapa)', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
     console.log('%ctavsan.kanat()    %c→ sonsuz 2x zıplama (aç/kapa)', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
     console.log('%ctavsan.kapat()    %c→ bütün hileleri kapat', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
-    console.log('%ctavsan.muze()     %c→ gizli müzeye git', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
+    console.log('%ctavsan.muse()     %c→ müzeye git', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
     console.log('%chile açıkken o turun skoru rekor sayılmaz.', 'color:#888;font:11px monospace');
     return '( ͡° ͜ʖ ͡°)';
   },
   olumsuz() { CHEAT.olumsuz = !CHEAT.olumsuz; onCheat(); return CHEAT.olumsuz ? 'ölümsüzlük AÇIK' : 'ölümsüzlük kapalı'; },
   kanat()   { CHEAT.kanat = !CHEAT.kanat; onCheat(); return CHEAT.kanat ? 'sonsuz 2x zıplama AÇIK' : 'sonsuz 2x zıplama kapalı'; },
   kapat()   { CHEAT.olumsuz = CHEAT.kanat = false; onCheat(); return 'hileler kapalı'; },
-  muze()    { location.href = '/muze/'; return 'müzeye gidiliyor...'; }
+  muse()    { location.href = '/muse/'; return 'müzeye gidiliyor...'; },
+  muze()    { return this.muse(); }
 };
 console.log('%cdawshan', 'color:#ff0000;font:800 28px monospace');
 console.log('%chile mi arıyorsun? → tavsan.yardim()', 'color:#888;font:12px monospace');
@@ -596,7 +602,7 @@ function openGame() {
   if (game.classList.contains('open')) return;
   game.classList.add('open'); game.setAttribute('aria-hidden', 'false');
   SFX.init(); resize(); reset(); state = 'ready';
-  say('<b>boşluk</b> / ↑ / dokun = zıpla<br>ESC = menü');
+  say(TOUCH ? '<b>dokun</b> = zıpla<br>II = menü' : '<b>boşluk</b> / ↑ / dokun = zıpla<br>ESC = menü');
   last = performance.now(); raf = requestAnimationFrame(loop);
   game.focus();
 }
@@ -631,6 +637,10 @@ document.getElementById('mResume').addEventListener('click', resume);
 document.getElementById('mRestart').addEventListener('click', restart);
 document.getElementById('mHome').addEventListener('click', closeGame);
 cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'pause') action(); });
+game.addEventListener('pointerdown', e => {
+  if (!TOUCH || e.target === cv || e.target.closest('button, input, #menu, #bar')) return;
+  e.preventDefault(); if (state !== 'pause') action();
+});
 
 /* ---------- ayarlar (menünün içinde) ---------- */
 const volEl = document.getElementById('vol'), muteEl = document.getElementById('mute');

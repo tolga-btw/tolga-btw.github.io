@@ -68,6 +68,7 @@
     opacity:0; transition:opacity .2s; pointer-events:none;
   }
   #hint.on { opacity:1; }
+  @media (hover:none) and (pointer:coarse) { #hint.on { pointer-events:auto; padding:9px 14px; font-size:12px; } }
   #hint b { color:var(--red); }
 
   /* alt bilgi + mobil düğmeler */
@@ -104,10 +105,19 @@
   .info dd a:hover { color:var(--red); border-color:var(--red); }
   .info p.desc { font-size:13px; line-height:1.75; color:#aaa; }
   .info .keys { margin-top:22px; font-size:10px; color:#3a3a3a; letter-spacing:.1em; }
-  @media (max-width:760px) {
+  @media (max-width:760px) and (orientation:portrait) {
     .info { left:6vw; right:6vw; width:auto; top:auto; bottom:4vh; transform:translateY(20px); }
     #lb.open .info { transform:none; }
     .info p.desc { display:none; }
+  }
+  /* yatay telefon: yan yana kalsın ama sıkışsın */
+  @media (max-height:500px) {
+    .info { left:4vw; width:40vw; }
+    .info h2 { font-size:20px; margin:6px 0 4px; }
+    .info dl { margin:10px 0; padding:8px 0; font-size:11px; gap:3px 12px; }
+    .info p.desc, .info .keys { display:none; }
+    .sign h1 { font-size:20px; }
+    #help { display:none; }
   }
 </style>
 </head>
@@ -138,6 +148,7 @@
 
 <script>
 /* ---------- tablolar (sırayla) ---------- */
+const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
 const ART = [
   { f:'gold', place:'Uffizi Gallery, Florence', src:'img/dogus.webp', w:1400, h:861, name:"Dawshan'ın Doğuşu",
     orig:"Venüs'ün Doğuşu", by:'Sandro Botticelli', year:'yaklaşık 1485', tech:'Tuval üzerine tempera', where:'Uffizi Galerisi, Floransa',
@@ -241,32 +252,34 @@ let bx, cam = 0, dir = 0, face = 1, walkT = 0, stepT = 0, near = null, lbOpen = 
 function build() {
   VW = innerWidth; VH = innerHeight;
   floorY = Math.round(VH * 0.8);
-  P = Math.max(4, Math.round(VH / 115));             // tavşanın piksel boyu
+  const narrow = VW < 600;
+  P = Math.max(3, Math.round(Math.min(VH, VW * 1.25) / 115));             // tavşanın piksel boyu
   const artH = Math.round(Math.min(VH * 0.42, 460));
   const artTop = Math.max(24, Math.round(floorY - artH - Math.max(BH * P + 70, VH * 0.22)));
   world.innerHTML = '';
 
   // giriş: kapı + müze adı
-  doorX = 70;
+  doorX = narrow ? 24 : 70;
+  const gap = narrow ? 36 : 70;
   const dW = Math.round(P * 13), dH = Math.round(P * 24);
   world.insertAdjacentHTML('beforeend',
     `<div class="door" id="door" style="left:${doorX}px;top:${floorY - dH}px;width:${dW}px;height:${dH}px"><span>ÇIKIŞ</span></div>
-     <div class="sign" style="left:${doorX + dW + 70}px;top:${artTop + 10}px">
-       <h1>DAWSHAN<span>.</span><br>MÜZESİ</h1><p>KALICI KOLEKSİYON · 5 ESER</p></div>`);
+     <div class="sign" style="left:${doorX + dW + gap}px;top:${artTop + 10}px">
+       <h1>DAWSHAN<span>.</span><br>MÜZESİ</h1><p>KALICI KOLEKSİYON · ${ART.length} ESER</p></div>`);
 
   // tablolar
-  let x = doorX + dW + 70 + 330;
+  let x = doorX + dW + gap + (narrow ? 260 : 330);
   arts = ART.map((a, i) => {
-    const w = Math.round(artH * a.w / a.h);
+    const h = Math.round(Math.min(artH, VW * 0.82 * a.h / a.w)), w = Math.round(h * a.w / a.h);
     const el = document.createElement('div');
     el.className = 'art';
-    el.style.cssText = `left:${x}px;top:${artTop}px;width:${w}px;height:${artH}px`;
+    el.style.cssText = `left:${x}px;top:${artTop + artH - h}px;width:${w}px;height:${h}px`;
     el.innerHTML = `<div class="spot"></div><img class="f-${a.f}" src="${a.src}" alt="${a.name}" loading="lazy" draggable="false">
       <div class="plaque"><b>${a.name}</b>${a.by} · ${a.year}</div>`;
     el.querySelector('img').addEventListener('click', () => openArt(i));
     world.appendChild(el);
     const o = { ...a, x, w, cx: x + w / 2, el };
-    x += w + Math.max(240, VW * 0.22);
+    x += w + (narrow ? 170 : Math.max(240, VW * 0.22));
     return o;
   });
   worldW = x + 120;
@@ -280,6 +293,7 @@ function build() {
   bun.style.width = BW * P + 'px'; bun.style.height = BH * P + 'px';
   bun.style.top = (floorY - BH * P) + 'px';
   world.insertAdjacentHTML('beforeend', '<div id="hint"></div>');
+  document.getElementById('hint').addEventListener('click', e => { e.stopPropagation(); audio(); act(); });
   document.getElementById('door').addEventListener('click', leave);
 
   if (bx === undefined) bx = doorX + dW + 40;
@@ -325,7 +339,8 @@ function loop(now) {
   const show = !lbOpen && (near !== null || atDoor);
   hint.classList.toggle('on', show);
   if (show) {
-    hint.innerHTML = near !== null ? '<b>boşluk</b> · bak' : '<b>boşluk</b> · çık';
+    const k = TOUCH ? 'dokun' : 'boşluk';
+    hint.innerHTML = near !== null ? `<b>${k}</b> · bak` : `<b>${k}</b> · çık`;
     hint.style.left = Math.round(bx) + 'px';
     hint.style.top = (floorY + 16) + 'px';
   }
@@ -336,9 +351,10 @@ function loop(now) {
 const lb = document.getElementById('lb'), fly = document.getElementById('fly');
 let cur = -1, busy = false;
 const $ = s => lb.querySelector(s);
+if (TOUCH) $('.keys').textContent = 'KAYDIR · DİĞER ESER  ·  DOKUN · KAPAT';
 
 function targetRect(a) {
-  const narrow = innerWidth <= 760;
+  const narrow = innerWidth <= 760 && innerHeight > innerWidth;   // dik telefon: tablo üstte, bilgi altta
   const box = narrow
     ? { x: innerWidth * .06, y: innerHeight * .05, w: innerWidth * .88, h: innerHeight * .5 }
     : { x: innerWidth * .46, y: innerHeight * .07, w: innerWidth * .48, h: innerHeight * .86 };
@@ -423,6 +439,21 @@ lb.addEventListener('click', closeArt);
 fly.addEventListener('click', closeArt);
 addEventListener('resize', () => { if (lbOpen && cur >= 0 && !busy) place(targetRect(ART[cur])); });
 
+function act() {
+  if (near !== null) openArt(near);
+  else if (bx < doorX + P * 13 + 30) leave();
+}
+
+// telefonda: tabloyu kaydırarak diğerine geç, dokununca kapat
+let tx = null, swiped = false;
+lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; swiped = false; }, { passive: true });
+lb.addEventListener('touchend', e => {
+  if (tx === null || !lbOpen) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) { swiped = true; switchArt(dx < 0 ? 1 : -1); }
+});
+lb.addEventListener('click', e => { if (swiped) { e.stopImmediatePropagation(); swiped = false; } }, true);
+
 addEventListener('keydown', e => {
   audio();
   if (lbOpen) {
@@ -434,8 +465,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') return leave();
   if (['Space', 'Enter', 'ArrowUp', 'KeyW'].includes(e.code)) {
     e.preventDefault();
-    if (near !== null) openArt(near);
-    else if (bx < doorX + P * 13 + 30) leave();
+    act();
     return;
   }
   if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) { e.preventDefault(); keys.add(e.code); }
