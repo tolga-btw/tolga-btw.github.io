@@ -15,9 +15,9 @@
   html, body { height:100%; background:#000; color:var(--wh); }
   body {
     font-family:"JetBrains Mono", ui-monospace, monospace;
-    min-height:100dvh; display:grid; place-items:center; overflow:hidden;
+    min-height:100dvh; display:grid; grid-template-rows:1fr auto; overflow:hidden;
   }
-  main { display:flex; flex-direction:column; align-items:center; gap:26px; padding:24px; }
+  main { display:flex; flex-direction:column; align-items:center; gap:26px; padding:24px; place-self:center; }
 
   /* tavşan (gizli oyunun kapısı) */
   .bunny {
@@ -45,7 +45,15 @@
   nav a svg { width:20px; height:20px; }
   nav a:hover, nav a:focus-visible { color:var(--red); border-color:var(--red); outline:none; }
 
-  footer { position:fixed; bottom:16px; left:0; right:0; text-align:center; font-size:11px; color:#333; }
+  footer { padding:0 0 calc(16px + env(safe-area-inset-bottom)); text-align:center; font-size:11px; color:#333; }
+  /* yatay telefon: ekran alçak, tavşan ve yazı küçülsün */
+  @media (max-height:500px) {
+    main { gap:12px; padding:12px; }
+    .bunny svg { width:clamp(44px, 14vh, 72px); }
+    h1 svg { width:clamp(200px, 40vw, 400px); }
+    nav a { width:42px; height:42px; }
+    footer { padding-bottom:8px; }
+  }
   nav a .pic { fill:var(--red); }
 
   /* oyun: ekranın ortasında bir şerit */
@@ -130,6 +138,9 @@
       </a>
       <a href="https://open.spotify.com/user/31unyrcjbadrgx5rvxdpr65el3tm" target="_blank" rel="noopener" aria-label="Spotify">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.6 12.6c2.8-.8 5.6-.5 8 .8"/><path d="M8.2 15.5c2.1-.5 4.2-.3 6 .6"/></svg>
+      </a>
+      <a href="https://steamcommunity.com/profiles/76561199564743980/" target="_blank" rel="noopener" aria-label="Steam">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="15.5" cy="9" r="2.6"/><circle cx="8.5" cy="15.5" r="1.8"/><path d="M10 14.3l3.6-3.4"/></svg>
       </a>
       <a href="/muse/" aria-label="müze" title="müze">
         <svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h12v1H0zM0 10h12v1H0zM0 2h1v8H0zM11 2h1v8h-1z"/><path class="pic" d="M2 9V8h1V7h1V6h1v1h1v1h1V7h1V6h1v1h1v2z"/><rect class="pic" x="3" y="3" width="2" height="2"/></svg>
