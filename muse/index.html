@@ -71,6 +71,20 @@
     box-shadow:inset 0 0 0 1px #2a2a2a; }
   .door .col::before { content:""; position:absolute; left:-25%; right:-25%; top:-6px; height:8px; background:#a8a8a8; box-shadow:0 1px 0 #333; }
   .door .col.l { left:-34%; } .door .col.r { right:-34%; }
+  /* sütun başlarında meşale: demir kase, titreyen alev, duvara vuran ışık */
+  .door .tc { position:absolute; left:50%; bottom:calc(100% + 2px); width:16px; height:8px; transform:translateX(-50%);
+    background:linear-gradient(180deg, #5a5a5a, #2a2a2a); clip-path:polygon(0 0, 100% 0, 75% 100%, 25% 100%); }
+  .door .fl { position:absolute; left:50%; bottom:calc(100% + 9px); width:12px; height:20px; margin-left:-6px; transform-origin:50% 100%;
+    border-radius:50% 50% 45% 45% / 65% 65% 35% 35%;
+    background:radial-gradient(ellipse at 50% 78%, #fff6c8 0 18%, #ffc22e 30%, #ff6a00 55%, #e01000 78%, transparent 80%);
+    filter:drop-shadow(0 0 4px #ff7a00); animation:flick .9s steps(3) infinite alternate; }
+  .door .col.r .fl { animation-duration:1.1s; animation-delay:-.4s; }
+  .door .lt { position:absolute; left:50%; bottom:calc(100% + 16px); width:150px; height:150px; margin:0 0 -75px -75px; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,140,40,.26), rgba(255,90,20,.08) 45%, transparent 70%); animation:glow 1.3s ease-in-out infinite alternate; }
+  .door .col.r .lt { animation-delay:-.6s; }
+  @keyframes flick { 0% { transform:scale(1,1) skewX(0); } 33% { transform:scale(.9,1.12) skewX(-5deg); } 66% { transform:scale(1.06,.92) skewX(4deg); } 100% { transform:scale(.95,1.06) skewX(-2deg); } }
+  @keyframes glow { from { opacity:.75; transform:scale(.96); } to { opacity:1; transform:scale(1.04); } }
+  @media (prefers-reduced-motion:reduce) { .door .fl, .door .lt { animation:none; } }
   .door .step { position:absolute; left:-20%; right:-20%; bottom:0; height:5px; background:#4a4a4a; border-top:1px solid #777; }
   .door .glow { position:absolute; left:8%; right:8%; bottom:5px; height:3px; background:#ff3b3b; filter:blur(2px); opacity:.6; }
   .door span { position:absolute; bottom:calc(100% + 26px); left:50%; transform:translateX(-50%);
@@ -471,7 +485,7 @@ function build() {
   const gap = narrow ? 36 : 70;
   const dW = Math.round(P * 18), dH = Math.round(P * 28);
   world.insertAdjacentHTML('beforeend',
-    `<div class="door" id="door" style="left:${doorX}px;top:${floorY - dH}px;width:${dW}px;height:${dH}px"><span>${L('EXIT ▸', 'ÇIKIŞ ▸')}</span><div class="col l"></div><div class="col r"></div>
+    `<div class="door" id="door" style="left:${doorX}px;top:${floorY - dH}px;width:${dW}px;height:${dH}px"><span>${L('EXIT ▸', 'ÇIKIŞ ▸')}</span><div class="col l"><i class="lt"></i><i class="tc"></i><i class="fl"></i></div><div class="col r"><i class="lt"></i><i class="tc"></i><i class="fl"></i></div>
        <div class="arch" style="--r:${(dW / dH).toFixed(3)}"><div class="fan"></div><div class="lv l"><i></i><i></i><b></b></div><div class="lv r"><i></i><i></i><b></b></div></div>
        <div class="step"></div><div class="glow"></div></div>
      <div class="sign" style="left:${Math.round(doorX + dW * 1.4 + gap)}px;top:${artTop + 10}px">
