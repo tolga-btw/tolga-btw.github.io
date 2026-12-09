@@ -25,34 +25,42 @@
     background:none; border:0; padding:6px; cursor:pointer; color:var(--red);
     -webkit-tap-highlight-color:transparent;
   }
-  .bunny svg { display:block; width:clamp(72px, 14vw, 104px); height:auto; shape-rendering:crispEdges; }
+  .bunny svg { display:block; width:clamp(78px, 15.2vw, 113px); height:auto; shape-rendering:crispEdges; }   /* 13 piksellik kutu */
   .bunny:hover svg { animation:hop .45s steps(5); }
   .bunny:focus-visible { outline:1px dashed var(--red); outline-offset:6px; }
   @keyframes hop { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-18%); } }
 
-  h1 { line-height:0; }
+  h1 { line-height:0; margin-top:-14px; }   /* tavşan + isim tek logo gibi dursun */
   h1 svg { width:clamp(260px, 62vw, 580px); height:auto; shape-rendering:crispEdges; display:block; }
   h1 .l { opacity:0; }
   h1 .l.on { opacity:1; }
   h1 .cur { fill:var(--red); animation:blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity:0; } }
 
-  nav { display:flex; gap:12px; }
+  /* bağlantılar: kutusuz, yazısız ikonlar; geniş dokunma alanı */
+  nav { display:flex; gap:4px; }
   nav a {
-    width:48px; height:48px; display:grid; place-items:center;
-    border:1px solid var(--line); color:var(--wh);
-    transition:color .15s, border-color .15s;
+    width:56px; height:52px; display:grid; place-items:center;
+    color:var(--wh); text-decoration:none; -webkit-tap-highlight-color:transparent; transition:color .15s;
   }
-  nav a svg { width:20px; height:20px; }
-  nav a:hover, nav a:focus-visible { color:var(--red); border-color:var(--red); outline:none; }
+  nav a svg { width:26px; height:26px; }
+  /* kırmızı: farede üstüne gelince; dokunmatikte sadece basılıyken (geri dönünce kırmızı kalmasın) */
+  @media (hover:hover) {
+    nav a:hover { color:var(--red); }
+    nav a:hover svg { animation:hop .45s steps(5); }
+  }
+  nav a:active { color:var(--red); }
+  nav a:focus-visible { color:var(--red); outline:1px dashed var(--red); outline-offset:2px; }
 
-  footer { padding:0 0 calc(16px + env(safe-area-inset-bottom)); text-align:center; font-size:11px; color:#333; }
+  footer { padding:0 0 calc(16px + env(safe-area-inset-bottom)); text-align:center; font-size:11px; color:#777; }   /* siyahta okunur (~4.7:1) ama ikonları gölgelemez */
   /* yatay telefon: ekran alçak, tavşan ve yazı küçülsün */
   @media (max-height:500px) {
     main { gap:12px; padding:12px; }
-    .bunny svg { width:clamp(44px, 14vh, 72px); }
+    .bunny svg { width:clamp(48px, 15.2vh, 78px); }
     h1 svg { width:clamp(200px, 40vw, 400px); }
-    nav a { width:42px; height:42px; }
+    nav a { width:48px; height:44px; }
+    nav a svg { width:22px; height:22px; }
+    h1 { margin-top:-6px; }
     footer { padding-bottom:8px; }
   }
   nav a .pic { fill:currentColor; }
@@ -91,6 +99,14 @@
   #msg { position:absolute; left:0; right:0; top:22%; text-align:center; font-size:12px; color:var(--mut); line-height:1.9; pointer-events:none; }
   #msg b { color:var(--red); }
   #msg big { display:block; font-size:18px; font-weight:800; color:var(--wh); }
+  #msg .ov { display:flex; justify-content:center; gap:10px; margin:14px 0 6px; }
+  #msg .ov button { pointer-events:auto; font:inherit; font-size:12px; font-weight:800; letter-spacing:.08em; cursor:pointer;
+    min-width:120px; padding:11px 14px; background:#000; color:var(--wh); border:1px solid var(--line); }
+  #msg .ov button[data-a="again"] { border-color:var(--red); color:var(--red); }
+  #msg .ov button:hover, #msg .ov button:focus-visible { background:var(--red); border-color:var(--red); color:#000; outline:none; }
+  #msg small { font-size:11px; }
+  #game.day #msg .ov button { background:#f5f5f5; color:#000; border-color:#bbb; }
+  #game.day #msg .ov button[data-a="again"] { color:var(--red); border-color:var(--red); }
 
   /* duraklatma menüsü */
   #menu {
@@ -118,7 +134,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .cur { animation:none; }
-    .bunny:hover svg { animation:none; }
+    .bunny:hover svg, nav a:hover svg { animation:none; }
   }
 </style>
 </head>
@@ -213,7 +229,7 @@ const SPR = {
     "......XXXXX..",
     ".....XXXXXXX.",
     ".....XXXXoXXX",
-    "..XXXXXXXXXXX",
+    ".wXXXXXXXXXXX",
     ".XXXXXXXXXXX.",
     "XXXXXXXXXXX..",
     "XXXXXXXXXXX..",
@@ -226,7 +242,7 @@ const SPR = {
     "......XXXXX..",
     ".....XXXXXXX.",
     ".....XXXXoXXX",
-    "..XXXXXXXXXXX",
+    ".wXXXXXXXXXXX",
     ".XXXXXXXXXXX.",
     "XXXXXXXXXXX..",
     "XXXXXXXXXXX..",
@@ -290,15 +306,54 @@ const GLYPH = {
   letters.forEach((l, i) => setTimeout(() => { l.classList.add('on'); cur.setAttribute('x', xs[i] + 2); }, 350 + i * 110));
 })();
 
-/* ---------- ana sayfa tavşanı: ara sıra göz kırpar ---------- */
+/* ---------- ana sayfa tavşanı: göz kırpar, ara sıra sağdan koşup gider, soldan yenisi gelir ---------- */
 const bunny = document.querySelector('.bunny');
-bunny.innerHTML = toSVG(SPR.sit);
-const sitHTML = bunny.innerHTML, blinkHTML = toSVG(SPR.blink);
+// bütün kareler aynı 13x14 kutuda, ayaklar aynı çizgide: boyu değişmesin
+const fit = m => { const r = m.map(row => row.padEnd(13, '.')); while (r.length < 14) r.unshift('.'.repeat(13)); return r; };
+const sitHTML = toSVG(fit(SPR.sit)), blinkHTML = toSVG(fit(SPR.blink));
+const runHTML = [toSVG(fit(SPR.run1)), toSVG(fit(SPR.run2))];
+bunny.innerHTML = sitHTML;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let roaming = false;
 setInterval(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (calm() || roaming) return;
   bunny.innerHTML = blinkHTML;
-  setTimeout(() => bunny.innerHTML = sitHTML, 140);
+  setTimeout(() => { if (!roaming) bunny.innerHTML = sitHTML; }, 140);
 }, 3800);
+
+// koşu: tavşan zıplaya zıplaya ilerler; havada bacaklar açık, yerde toplu
+function dash(from, to, arrive) {
+  return new Promise(done => {
+    const v = Math.max(140, Math.min(300, innerWidth * 0.22));         // px/sn: telefonda da gözle takip edilir
+    const dur = Math.abs(to - from) / v * 1000, t0 = performance.now();
+    const hopT = 340, hopH = bunny.offsetHeight * 0.22;
+    const step = now => {
+      const ms = now - t0, k = Math.min(1, ms / dur);
+      const x = from + (to - from) * k;
+      const ph = (ms % hopT) / hopT, y = k < 1 ? Math.sin(Math.PI * ph) * hopH : 0;
+      bunny.style.transform = `translate(${x}px, ${-y}px)`;
+      bunny.innerHTML = runHTML[k < 1 && y > hopH * 0.35 ? 1 : 0];
+      k < 1 ? requestAnimationFrame(step) : done();
+    };
+    requestAnimationFrame(step);
+  });
+}
+const rest = ms => new Promise(w => setTimeout(w, ms));
+async function roam() {
+  if (calm() || roaming || document.hidden || game.classList.contains('open')) return;
+  roaming = true;
+  const r = bunny.getBoundingClientRect();
+  bunny.innerHTML = runHTML[0]; await rest(250);                         // önce koşmaya döner
+  await dash(0, innerWidth - r.left + 10);                              // sağdan zıplaya zıplaya çık
+  bunny.style.visibility = 'hidden';
+  await rest(1500);                                                     // 1.5 sn boş
+  bunny.style.transform = `translate(${-(r.right + 10)}px, 0)`; bunny.style.visibility = '';
+  await dash(-(r.right + 10), 0);                                       // soldan gel
+  bunny.style.transform = ''; await rest(200); bunny.innerHTML = sitHTML; // yerinde oturur
+  roaming = false;
+}
+// sayfa açılınca 3.25 sn sonra ilk koşu (fark edilsin), sonra her oturuşundan 8 sn sonra yine
+(async function loopRoam(wait) { await rest(wait); await roam(); loopRoam(8000); })(3250);
 
 /* ---------- ses efektleri: Web Audio ile anlık üretilir, hiçbir ses dosyası yok ---------- */
 const SFX = (() => {
@@ -355,16 +410,18 @@ const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
 const hiEl = document.getElementById('hi'), scEl = document.getElementById('sc'), msg = document.getElementById('msg');
 
 // sprite'ları bir kez çiz
-function bake(map) {
+function bake(map, tail) {
   const c = document.createElement('canvas');
   c.width = map[0].length; c.height = map.length;
   const g = c.getContext('2d');
   map.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (COL[ch]) { g.fillStyle = ch === 'X' ? RED : COL[ch]; g.fillRect(x, y, 1, 1); }
+    if (COL[ch]) { g.fillStyle = ch === 'X' ? RED : ch === 'w' && tail ? tail : COL[ch]; g.fillRect(x, y, 1, 1); }
   }));
   return c;
 }
-const IMG = { run1: bake(SPR.run1), run2: bake(SPR.run2), jump: bake(SPR.jump) };
+const IMGN = { run1: bake(SPR.run1), run2: bake(SPR.run2), jump: bake(SPR.jump) };
+// gündüz zemin beyaz: beyaz kuyruk kaybolmasın diye gri
+const IMGD = { run1: bake(SPR.run1, '#8a8a8a'), run2: bake(SPR.run2, '#8a8a8a'), jump: bake(SPR.jump, '#8a8a8a') };
 
 const pad = n => String(Math.floor(n)).padStart(5, '0');
 const G = 620, JV = 172;
@@ -549,7 +606,9 @@ function step(dt) {
     if (!cheated && score > hi) { hi = score; localStorage.setItem('dawshan-hi', Math.floor(hi)); }
     hiEl.textContent = pad(hi);
     say(L('<big>GAME OVER</big>', '<big>OYUN BİTTİ</big>') + (cheated ? L('cheats were on, best not saved<br>', 'hile açıktı, rekor kaydedilmedi<br>') : '')
-      + L('again: ', 'tekrar: ') + (TOUCH ? L('<b>tap</b>', '<b>dokun</b>') : L('<b>space</b> / tap', '<b>boşluk</b> / dokun')));
+      + `<span class="ov"><button type="button" data-a="again">${L('PLAY AGAIN', 'TEKRAR BAŞLA')}</button>`
+      + `<button type="button" data-a="quit">${L('EXIT', 'ÇIKIŞ')}</button></span>`
+      + (TOUCH ? '' : L('<small><b>space</b> = again · <b>esc</b> = menu</small>', '<small><b>boşluk</b> = tekrar · <b>esc</b> = menü</small>')));
   }
   scEl.textContent = pad(score);
   renderPw();
@@ -588,7 +647,7 @@ function draw(t) {
   }
   // tavşan (ölümsüzken yanıp söner)
   if (invincible() && Math.floor(t / 90) % 2) ctx.globalAlpha = 0.35;
-  const y = Math.round(gy - by);
+  const y = Math.round(gy - by), IMG = phase > 0.5 ? IMGD : IMGN;
   if (by > 0) ctx.drawImage(IMG.jump, BX - 1, y - 10);
   else if (state === 'run') ctx.drawImage(Math.floor(t / (1000 / (6 + speed / 30))) % 2 ? IMG.run2 : IMG.run1, BX, y - 12);
   else ctx.drawImage(IMG.run1, BX, y - 12);
@@ -669,6 +728,10 @@ document.getElementById('pause').addEventListener('click', e => { e.currentTarge
 document.getElementById('mResume').addEventListener('click', resume);
 document.getElementById('mRestart').addEventListener('click', restart);
 document.getElementById('mHome').addEventListener('click', closeGame);
+msg.addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b || state !== 'over') return;
+  if (b.dataset.a === 'again') restart(); else closeGame();
+});
 cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'pause') action(); });
 game.addEventListener('pointerdown', e => {
   if (!TOUCH || e.target === cv || e.target.closest('button, input, #menu, #bar')) return;
