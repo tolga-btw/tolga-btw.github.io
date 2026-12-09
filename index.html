@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -55,7 +55,7 @@
     nav a { width:42px; height:42px; }
     footer { padding-bottom:8px; }
   }
-  nav a .pic { fill:var(--red); }
+  nav a .pic { fill:currentColor; }
 
   /* oyun: bütün ekran tek alan; boyut ayarı sadece ölçeği ve zeminin yerini belirler */
   #game {
@@ -124,7 +124,7 @@
 </head>
 <body>
   <main>
-    <button class="bunny" type="button" aria-label="tavşan"></button>
+    <button class="bunny" type="button" aria-label="bunny" data-tr-aria="tavşan"></button>
     <h1 aria-label="dawshan"></h1>
     <nav>
       <a href="https://github.com/tolga-btw" target="_blank" rel="noopener" aria-label="GitHub">
@@ -137,9 +137,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.6 12.6c2.8-.8 5.6-.5 8 .8"/><path d="M8.2 15.5c2.1-.5 4.2-.3 6 .6"/></svg>
       </a>
       <a href="https://steamcommunity.com/profiles/76561199564743980/" target="_blank" rel="noopener" aria-label="Steam">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="15.5" cy="9" r="2.6"/><circle cx="8.5" cy="15.5" r="1.8"/><path d="M10 14.3l3.6-3.4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.6 9.2A10 10 0 1 1 2.4 14.6"/><circle cx="15.6" cy="8.9" r="3.3"/><circle cx="15.6" cy="8.9" r=".9" fill="currentColor"/><circle cx="8.6" cy="15.6" r="2.1"/><path d="M10.3 14.2l2.9-3"/><path d="M2.4 14.6l4.3 1.6"/></svg>
       </a>
-      <a href="/muse/" aria-label="müze" title="müze">
+      <a href="/muse/" aria-label="museum" title="museum" data-tr-aria="müze">
         <svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h12v1H0zM0 10h12v1H0zM0 2h1v8H0zM11 2h1v8h-1z"/><path class="pic" d="M2 9V8h1V7h1V6h1v1h1v1h1V7h1V6h1v1h1v2z"/><rect class="pic" x="3" y="3" width="2" height="2"/></svg>
       </a>
     </nav>
@@ -153,32 +153,41 @@
     </div>
     <div id="bar">
       <div class="hud">HI <b id="hi">00000</b><b id="sc">00000</b></div>
-      <button id="pause" type="button" aria-label="duraklat">II</button>
+      <button id="pause" type="button" aria-label="pause" data-tr-aria="duraklat">II</button>
     </div>
     <div id="pw" aria-live="polite"></div>
-    <div id="menu" role="dialog" aria-label="oyun menüsü">
-      <h2>DURAKLATILDI</h2>
+    <div id="menu" role="dialog" aria-label="game menu" data-tr-aria="oyun menüsü">
+      <h2 data-tr="DURAKLATILDI">PAUSED</h2>
       <div class="stats">
-        <div>PUAN<b id="mSc">00000</b></div>
-        <div style="text-align:right">REKOR<b id="mHi">00000</b></div>
+        <div><span data-tr="PUAN">SCORE</span><b id="mSc">00000</b></div>
+        <div style="text-align:right"><span data-tr="REKOR">BEST</span><b id="mHi">00000</b></div>
       </div>
-      <button class="main" id="mResume" type="button">DEVAM ET</button>
-      <button class="main" id="mRestart" type="button">YENİDEN BAŞLA</button>
-      <div class="row"><span>SES</span>
+      <button class="main" id="mResume" type="button" data-tr="DEVAM ET">RESUME</button>
+      <button class="main" id="mRestart" type="button" data-tr="YENİDEN BAŞLA">RESTART</button>
+      <div class="row"><span data-tr="SES">SOUND</span>
         <button id="mute" type="button" style="flex:0 0 64px">AÇIK</button>
-        <input id="vol" type="range" min="0" max="100" step="5" aria-label="ses seviyesi">
+        <input id="vol" type="range" min="0" max="100" step="5" aria-label="volume" data-tr-aria="ses seviyesi">
       </div>
-      <div class="row" id="sizes"><span>BOYUT</span>
-        <button type="button" data-s="s">K</button>
-        <button type="button" data-s="m">O</button>
-        <button type="button" data-s="l">B</button>
-        <button type="button" data-s="f">TAM</button>
+      <div class="row" id="sizes"><span data-tr="BOYUT">SIZE</span>
+        <button type="button" data-s="s" data-tr="K">S</button>
+        <button type="button" data-s="m" data-tr="O">M</button>
+        <button type="button" data-s="l" data-tr="B">L</button>
+        <button type="button" data-s="f" data-tr="TAM">FULL</button>
       </div>
-      <button class="main" id="mHome" type="button" style="margin-top:8px">ANA MENÜ</button>
+      <button class="main" id="mHome" type="button" style="margin-top:8px" data-tr="ANA MENÜ">HOME</button>
     </div>
   </div>
 
 <script>
+/* ---------- dil: İngilizce, tarayıcı Türkçeyse Türkçe ---------- */
+const TR = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase().startsWith('tr');
+const L = (en, tr) => TR ? tr : en;
+if (TR) {
+  document.documentElement.lang = 'tr';
+  document.querySelectorAll('[data-tr]').forEach(el => el.textContent = el.dataset.tr);
+  document.querySelectorAll('[data-tr-aria]').forEach(el => { el.setAttribute('aria-label', el.dataset.trAria); if (el.title) el.title = el.dataset.trAria; });
+}
+
 /* ---------- piksel tavşanlar ----------
    X = kırmızı · w = beyaz · p = pembe · o = göz (boş) */
 const SPR = {
@@ -367,7 +376,7 @@ let hi = +localStorage.getItem('dawshan-hi') || 0;
 /* güçler: yolda arada bir çıkar, alınca süreli özellik verir.
    aynı güç tekrar alınırsa süresi baştan başlar (üst üste binmez). */
 const POWER = {
-  havuc: { dur: 6, name: 'HAVUÇ', what: 'ÖLÜMSÜZ', map: [
+  havuc: { dur: 6, name: L('CARROT', 'HAVUÇ'), what: L('INVINCIBLE', 'ÖLÜMSÜZ'), map: [
     "...F.F.",
     "....F..",
     "...XX..",
@@ -377,7 +386,7 @@ const POWER = {
     ".XX....",
     "XX.....",
     "X......"] },
-  turbo: { dur: 7, name: 'TURBO', what: '2X PUAN', map: [
+  turbo: { dur: 7, name: 'TURBO', what: L('2X SCORE', '2X PUAN'), map: [
     "...XXX",
     "..XXX.",
     ".XXX..",
@@ -387,7 +396,7 @@ const POWER = {
     ".XX...",
     "XX....",
     "X....."] },
-  kanat: { dur: 8, name: 'KANAT', what: '2X ZIPLAMA', map: [
+  kanat: { dur: 8, name: L('WINGS', 'KANAT'), what: L('DOUBLE JUMP', '2X ZIPLAMA'), map: [
     "........BB.",
     "......BBLLB",
     "....BBLLLLB",
@@ -475,9 +484,9 @@ let pwKey = '';
 function renderPw(force) {
   const parts = [];
   for (const k in pw) if (pw[k] > 0) parts.push(`${POWER[k].name} ${pw[k].toFixed(1)}`);
-  if (CHEAT.olumsuz) parts.push('ÖLÜMSÜZ ∞');
-  if (CHEAT.kanat) parts.push('2X ZIPLAMA ∞');
-  if (cheated) parts.push('<span class="tag">HİLE</span>');
+  if (CHEAT.olumsuz) parts.push(L('INVINCIBLE ∞', 'ÖLÜMSÜZ ∞'));
+  if (CHEAT.kanat) parts.push(L('DOUBLE JUMP ∞', '2X ZIPLAMA ∞'));
+  if (cheated) parts.push(`<span class="tag">${L('CHEAT', 'HİLE')}</span>`);
   const html = parts.map(p => p.startsWith('<') ? p : `<span>${p}</span>`).join('');
   if (force || html !== pwKey) { pwKey = html; document.getElementById('pw').innerHTML = html; }
 }
@@ -539,7 +548,8 @@ function step(dt) {
     state = 'over'; overAt = performance.now(); SFX.hit();
     if (!cheated && score > hi) { hi = score; localStorage.setItem('dawshan-hi', Math.floor(hi)); }
     hiEl.textContent = pad(hi);
-    say('<big>OYUN BİTTİ</big>' + (cheated ? 'hile açıktı, rekor kaydedilmedi<br>' : '') + 'tekrar: ' + (TOUCH ? '<b>dokun</b>' : '<b>boşluk</b> / dokun'));
+    say(L('<big>GAME OVER</big>', '<big>OYUN BİTTİ</big>') + (cheated ? L('cheats were on, best not saved<br>', 'hile açıktı, rekor kaydedilmedi<br>') : '')
+      + L('again: ', 'tekrar: ') + (TOUCH ? L('<b>tap</b>', '<b>dokun</b>') : L('<b>space</b> / tap', '<b>boşluk</b> / dokun')));
   }
   scEl.textContent = pad(score);
   renderPw();
@@ -600,22 +610,22 @@ function onCheat() {
 }
 window.tavsan = {
   yardim() {
-    console.log('%cHİLE KODLARI', 'color:#ff0000;font:800 14px monospace');
-    console.log('%ctavsan.olumsuz()  %c→ sonsuz ölümsüzlük (aç/kapa)', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
-    console.log('%ctavsan.kanat()    %c→ sonsuz 2x zıplama (aç/kapa)', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
-    console.log('%ctavsan.kapat()    %c→ bütün hileleri kapat', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
-    console.log('%ctavsan.muse()     %c→ müzeye git', 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
-    console.log('%chile açıkken o turun skoru rekor sayılmaz.', 'color:#888;font:11px monospace');
+    console.log(L('%cCHEAT CODES', '%cHİLE KODLARI'), 'color:#ff0000;font:800 14px monospace');
+    console.log('%ctavsan.olumsuz()  %c→ ' + L('endless invincibility (on/off)', 'sonsuz ölümsüzlük (aç/kapa)'), 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
+    console.log('%ctavsan.kanat()    %c→ ' + L('endless double jump (on/off)', 'sonsuz 2x zıplama (aç/kapa)'), 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
+    console.log('%ctavsan.kapat()    %c→ ' + L('turn all cheats off', 'bütün hileleri kapat'), 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
+    console.log('%ctavsan.muse()     %c→ ' + L('go to the museum', 'müzeye git'), 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
+    console.log('%c' + L('a run with cheats on never counts as a best.', 'hile açıkken o turun skoru rekor sayılmaz.'), 'color:#888;font:11px monospace');
     return '( ͡° ͜ʖ ͡°)';
   },
-  olumsuz() { CHEAT.olumsuz = !CHEAT.olumsuz; onCheat(); return CHEAT.olumsuz ? 'ölümsüzlük AÇIK' : 'ölümsüzlük kapalı'; },
-  kanat()   { CHEAT.kanat = !CHEAT.kanat; onCheat(); return CHEAT.kanat ? 'sonsuz 2x zıplama AÇIK' : 'sonsuz 2x zıplama kapalı'; },
-  kapat()   { CHEAT.olumsuz = CHEAT.kanat = false; onCheat(); return 'hileler kapalı'; },
-  muse()    { location.href = '/muse/'; return 'müzeye gidiliyor...'; },
+  olumsuz() { CHEAT.olumsuz = !CHEAT.olumsuz; onCheat(); return CHEAT.olumsuz ? L('invincibility ON', 'ölümsüzlük AÇIK') : L('invincibility off', 'ölümsüzlük kapalı'); },
+  kanat()   { CHEAT.kanat = !CHEAT.kanat; onCheat(); return CHEAT.kanat ? L('endless double jump ON', 'sonsuz 2x zıplama AÇIK') : L('endless double jump off', 'sonsuz 2x zıplama kapalı'); },
+  kapat()   { CHEAT.olumsuz = CHEAT.kanat = false; onCheat(); return L('cheats off', 'hileler kapalı'); },
+  muse()    { location.href = '/muse/'; return L('off to the museum...', 'müzeye gidiliyor...'); },
   muze()    { return this.muse(); }
 };
 console.log('%cdawshan', 'color:#ff0000;font:800 28px monospace');
-console.log('%chile mi arıyorsun? → tavsan.yardim()', 'color:#888;font:12px monospace');
+console.log(L('%clooking for cheats? → tavsan.yardim()', '%chile mi arıyorsun? → tavsan.yardim()'), 'color:#888;font:12px monospace');
 
 const menu = document.getElementById('menu');
 let before = null;   // duraklatmadan önceki durum
@@ -624,7 +634,8 @@ function openGame() {
   if (game.classList.contains('open')) return;
   game.classList.add('open'); game.setAttribute('aria-hidden', 'false');
   SFX.init(); resize(); reset(); state = 'ready';
-  say(TOUCH ? '<b>dokun</b> = zıpla<br>II = menü' : '<b>boşluk</b> / ↑ / dokun = zıpla<br>ESC = menü');
+  say(TOUCH ? L('<b>tap</b> = jump<br>II = menu', '<b>dokun</b> = zıpla<br>II = menü')
+            : L('<b>space</b> / ↑ / tap = jump<br>ESC = menu', '<b>boşluk</b> / ↑ / dokun = zıpla<br>ESC = menü'));
   last = performance.now(); raf = requestAnimationFrame(loop);
   game.focus();
 }
@@ -668,7 +679,7 @@ game.addEventListener('pointerdown', e => {
 const volEl = document.getElementById('vol'), muteEl = document.getElementById('mute');
 function syncOpts() {
   volEl.value = SFX.vol;
-  muteEl.textContent = SFX.muted || SFX.vol === 0 ? 'KAPALI' : 'AÇIK';
+  muteEl.textContent = SFX.muted || SFX.vol === 0 ? L('OFF', 'KAPALI') : L('ON', 'AÇIK');
   muteEl.classList.toggle('on', !(SFX.muted || SFX.vol === 0));
   document.querySelectorAll('#sizes button').forEach(b => b.classList.toggle('on', stage.classList.contains(b.dataset.s)));
 }
