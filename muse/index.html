@@ -53,9 +53,16 @@
   .plaque b { display:block; color:var(--wh); font-size:12px; }
 
   /* kapı */
-  .door { position:absolute; border:2px solid var(--wh); border-bottom:0; cursor:pointer; }
-  .door::after { content:""; position:absolute; right:10%; top:52%; width:8%; aspect-ratio:1; background:var(--red); }
-  .door span { position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(-50%); font-size:11px; letter-spacing:.14em; color:var(--mut); }
+  /* kapı: kasa + iki panelli kanat + kırmızı tokmak, üstünde yanan çıkış levhası */
+  .door { position:absolute; border:4px solid #bdbdbd; border-bottom:0; background:#080808; cursor:pointer;
+    box-shadow:inset 0 0 0 3px #000, inset 0 0 0 4px #2a2a2a; }
+  .door i { position:absolute; left:20%; right:20%; border:1px solid #2c2c2c; background:#0c0c0c; }
+  .door .p1 { top:10%; height:30%; }
+  .door .p2 { top:48%; height:44%; }
+  .door b { position:absolute; right:11%; top:46%; width:9%; aspect-ratio:1; background:var(--red); box-shadow:0 0 8px rgba(255,0,0,.5); }
+  .door span { position:absolute; bottom:calc(100% + 14px); left:50%; transform:translateX(-50%);
+    font-size:10px; font-weight:800; letter-spacing:.18em; padding:4px 7px 4px 9px; white-space:nowrap;
+    color:var(--red); background:#140000; border:1px solid #5a0000; text-shadow:0 0 6px rgba(255,0,0,.8); box-shadow:0 0 18px rgba(255,0,0,.18); }
 
   /* zemin */
   .floor { position:absolute; left:0; height:2px; background:var(--wh); }
@@ -73,7 +80,7 @@
   #hint b { color:var(--red); }
 
   /* bilgisayar: alt bilgi + sağ üstte ayarlar */
-  #help { position:fixed; bottom:16px; left:0; right:0; text-align:center; font-size:11px; color:#3a3a3a; letter-spacing:.08em; }
+  #help { position:fixed; bottom:18px; left:0; right:0; text-align:center; font-size:13px; color:#5a5a5a; letter-spacing:.08em; }
   #set {
     position:fixed; top:18px; right:18px; z-index:4; width:34px; height:34px; display:grid; place-items:center;
     border:1px solid var(--line); border-radius:50%; background:#000; color:var(--mut); cursor:pointer;
@@ -324,9 +331,8 @@ const T = (a, k) => TR ? a[k] : (a.en[k] ?? a[k]);
 
 /* ---------- arayüz yazıları ---------- */
 const $$ = s => document.querySelector(s);
-$$('#help').textContent = L('← → walk · shift run · space look · esc settings', '← → yürü · shift koş · boşluk bak · esc ayarlar');
+$$('#help').textContent = L('← → / A D walk · shift run · space look · esc settings', '← → / A D yürü · shift koş · boşluk bak · esc ayarlar');
 $$('#cB small').textContent = L('HOLD · RUN', 'BASILI · KOŞ');
-$$('#cA small').textContent = L('LOOK', 'BAK');
 $$('#menu h2').textContent = L('SETTINGS', 'AYARLAR');
 $$('.t-sound').textContent = L('SOUND', 'SES');
 $$('.t-run').textContent = L('RUN', 'KOŞU');
@@ -452,12 +458,12 @@ function build() {
   const gap = narrow ? 36 : 70;
   const dW = Math.round(P * 13), dH = Math.round(P * 24);
   world.insertAdjacentHTML('beforeend',
-    `<div class="door" id="door" style="left:${doorX}px;top:${floorY - dH}px;width:${dW}px;height:${dH}px"><span>${L('EXIT', 'ÇIKIŞ')}</span></div>
+    `<div class="door" id="door" style="left:${doorX}px;top:${floorY - dH}px;width:${dW}px;height:${dH}px"><span>${L('EXIT', 'ÇIKIŞ')}</span><i class="p1"></i><i class="p2"></i><b></b></div>
      <div class="sign" style="left:${doorX + dW + gap}px;top:${artTop + 10}px">
        <h1>DAWSHAN<span>.</span><br>${L('MUSEUM', 'MÜZESİ')}</h1><p>${L(`PERMANENT COLLECTION · ${ART.length} WORKS`, `KALICI KOLEKSİYON · ${ART.length} ESER`)}</p></div>`);
 
   // tablolar
-  let x = doorX + dW + gap + (narrow ? 260 : 330);
+  let x = doorX + dW + gap + (narrow ? 380 : 480);     // kapı ile ilk tablo arasında boşluk
   arts = ART.map((a, i) => {
     const h = Math.round(Math.min(artH, VW * 0.82 * a.h / a.w)), w = Math.round(h * a.w / a.h);
     const cx = x + w / 2;
@@ -487,7 +493,7 @@ function build() {
   bun.style.width = BW * P + 'px'; bun.style.height = BH * P + 'px';
   bun.style.top = (floorY - BH * P) + 'px';
   world.insertAdjacentHTML('beforeend', '<div id="hint"></div>');
-  document.getElementById('door').addEventListener('click', askExit);
+  document.getElementById('door').addEventListener('click', leave);
 
   if (bx === undefined) bx = doorX + dW + 40;
   bx = Math.min(bx, worldW - 60);
@@ -505,6 +511,7 @@ const running = () => keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.ha
 let runK = +localStorage.getItem('dawshan-muse-kos');
 if (!(runK >= 1.25 && runK <= 4)) runK = 2;
 
+const aSmall = document.querySelector('#cA small');
 let last = performance.now();
 function loop(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
@@ -536,6 +543,9 @@ function loop(now) {
     arts.forEach((a, i) => { a.el.classList.toggle('near', i === n); a.spot.classList.toggle('near', i === n); });
     near = n;
   }
+  // A düğmesinin altındaki yazı o an ne yapacağını söyler
+  const aLabel = lbOpen ? L('CLOSE', 'KAPAT') : near !== null ? L('LOOK', 'BAK') : atDoor ? L('EXIT', 'ÇIK') : L('ACTION', 'EYLEM');
+  if (aSmall.textContent !== aLabel) aSmall.textContent = aLabel;
   const hint = document.getElementById('hint');
   const show = !lbOpen && !menuOpen && !askOpen && (near !== null || atDoor);
   hint.classList.toggle('on', show);
@@ -601,7 +611,6 @@ function openArt(i) {
   fly.style.transition = '';
   place(targetRect(ART[i]));
   lb.classList.add('open');
-  $$('#cA small').textContent = L('CLOSE', 'KAPAT');
 }
 
 function closeArt() {
@@ -610,8 +619,7 @@ function closeArt() {
   lb.classList.remove('open');
   const r = wallRect(cur);
   place({ left: r.left, top: r.top, width: r.width, height: r.height });
-  $$('#cA small').textContent = L('LOOK', 'BAK');
-  setTimeout(() => {
+    setTimeout(() => {
     arts[cur].el.querySelector('img').style.visibility = '';
     fly.style.display = 'none'; lbOpen = false; busy = false; cur = -1;
   }, 600);
@@ -645,7 +653,7 @@ addEventListener('resize', () => { if (lbOpen && cur >= 0 && !busy) place(target
 
 function act() {
   if (near !== null) openArt(near);
-  else if (bx < doorX + P * 13 + 30) askExit();
+  else if (bx < doorX + P * 13 + 30) leave();        // kapıda: onaysız çık
 }
 
 // telefonda: tabloyu kaydırarak da diğerine geçilir, dokununca kapanır
