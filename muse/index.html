@@ -53,18 +53,27 @@
   .plaque b { display:block; color:var(--wh); font-size:12px; }
 
   /* kapı */
-  /* kapı: profilli kasa, dört panelli kanat, kırmızı kol, eşik; üstünde yanan çıkış levhası */
-  .door { position:absolute; cursor:pointer; background:linear-gradient(180deg, #161616, #0b0b0b); clip-path:inset(-80px -40px 0 -40px);   /* zeminin altına taşmasın */
-    outline:5px solid #a8a8a8; outline-offset:0;
-    box-shadow:0 0 0 7px #000, 0 0 0 9px #3a3a3a, inset 0 0 0 2px #050505, inset 0 0 22px rgba(0,0,0,.9); }
-  .door::before { content:""; position:absolute; left:-16px; right:-16px; top:-22px; height:6px; background:#a8a8a8;
-    box-shadow:0 2px 0 #3a3a3a; }                                     /* üst pervaz */
-  .door::after { content:""; position:absolute; left:-12px; right:-12px; bottom:0; height:4px; background:#5a5a5a; }   /* eşik */
-  .door .pn { position:absolute; left:16%; right:16%; top:9%; bottom:12%; display:grid; grid-template:1fr 1.4fr / 1fr 1fr; gap:9%; }
-  .door .pn i { border:2px solid; border-color:#2e2e2e #050505 #050505 #2e2e2e; background:#111; }
-  .door b { position:absolute; right:7%; top:47%; width:5%; height:11%; min-width:3px; background:var(--red); box-shadow:0 0 10px rgba(255,0,0,.6); }
-  .door .glow { position:absolute; left:6%; right:6%; bottom:0; height:3px; background:#ff3b3b; filter:blur(2px); opacity:.55; }   /* kapı altından sızan ışık */
-  .door span { position:absolute; bottom:calc(100% + 34px); left:50%; transform:translateX(-50%);
+  /* kapı: kemerli çift kanatlı müze kapısı; iki yanda sütun, üstte yelpaze pencere, altında sızan ışık */
+  .door { position:absolute; cursor:pointer; clip-path:inset(-200px -200px 0 -200px); }   /* zeminin altına taşmasın */
+  .door .arch { position:absolute; inset:0; border-radius:999px 999px 0 0; background:#0a0a0a; overflow:hidden;
+    box-shadow:0 0 0 5px #9c9c9c, 0 0 0 8px #000, 0 0 0 10px #3c3c3c; }
+  .door .fan { position:absolute; left:0; right:0; top:0; aspect-ratio:2 / 1; border-radius:999px 999px 0 0;
+    background:repeating-conic-gradient(from -90deg at 50% 100%, #2a2a2a 0 2deg, #151515 2deg 22.5deg);
+    border-bottom:4px solid #9c9c9c; }
+  .door .lv { position:absolute; bottom:0; width:50%; top:calc(50% * var(--r) + 4px); display:grid; grid-template-rows:1fr 1.5fr; gap:8%;
+    padding:12% 16% 14%; background:linear-gradient(180deg, #161616, #0b0b0b); }
+  .door .lv.l { left:0; border-right:1px solid #000; }
+  .door .lv.r { right:0; border-left:1px solid #2a2a2a; }
+  .door .lv i { border:2px solid; border-color:#2f2f2f #050505 #050505 #2f2f2f; background:#121212; }
+  .door .lv b { position:absolute; top:52%; width:7%; height:12%; min-width:3px; background:var(--red); box-shadow:0 0 10px rgba(255,0,0,.6); }
+  .door .lv.l b { right:10%; } .door .lv.r b { left:10%; }
+  .door .col { position:absolute; bottom:0; width:16%; height:78%; background:linear-gradient(90deg, #6c6c6c, #b4b4b4 45%, #5a5a5a);
+    box-shadow:inset 0 0 0 1px #2a2a2a; }
+  .door .col::before { content:""; position:absolute; left:-25%; right:-25%; top:-6px; height:8px; background:#a8a8a8; box-shadow:0 1px 0 #333; }
+  .door .col.l { left:-34%; } .door .col.r { right:-34%; }
+  .door .step { position:absolute; left:-20%; right:-20%; bottom:0; height:5px; background:#4a4a4a; border-top:1px solid #777; }
+  .door .glow { position:absolute; left:8%; right:8%; bottom:5px; height:3px; background:#ff3b3b; filter:blur(2px); opacity:.6; }
+  .door span { position:absolute; bottom:calc(100% + 26px); left:50%; transform:translateX(-50%);
     font-size:10px; font-weight:800; letter-spacing:.18em; padding:4px 7px 4px 9px; white-space:nowrap;
     color:var(--red); background:#140000; border:1px solid #5a0000; text-shadow:0 0 6px rgba(255,0,0,.8); box-shadow:0 0 18px rgba(255,0,0,.25); }
 
@@ -460,10 +469,12 @@ function build() {
   // giriş: kapı + müze adı
   doorX = narrow ? 120 : 200;                     // kapının solunda da yürünecek yer
   const gap = narrow ? 36 : 70;
-  const dW = Math.round(P * 13), dH = Math.round(P * 24);
+  const dW = Math.round(P * 18), dH = Math.round(P * 28);
   world.insertAdjacentHTML('beforeend',
-    `<div class="door" id="door" style="left:${doorX}px;top:${floorY - dH}px;width:${dW}px;height:${dH}px"><span>${L('EXIT ▸', 'ÇIKIŞ ▸')}</span><div class="pn"><i></i><i></i><i></i><i></i></div><b></b><div class="glow"></div></div>
-     <div class="sign" style="left:${doorX + dW + gap}px;top:${artTop + 10}px">
+    `<div class="door" id="door" style="left:${doorX}px;top:${floorY - dH}px;width:${dW}px;height:${dH}px"><span>${L('EXIT ▸', 'ÇIKIŞ ▸')}</span><div class="col l"></div><div class="col r"></div>
+       <div class="arch" style="--r:${(dW / dH).toFixed(3)}"><div class="fan"></div><div class="lv l"><i></i><i></i><b></b></div><div class="lv r"><i></i><i></i><b></b></div></div>
+       <div class="step"></div><div class="glow"></div></div>
+     <div class="sign" style="left:${Math.round(doorX + dW * 1.4 + gap)}px;top:${artTop + 10}px">
        <h1>DAWSHAN<span>.</span><br>${L('MUSEUM', 'MÜZESİ')}</h1><p>${L(`PERMANENT COLLECTION · ${ART.length} WORKS`, `KALICI KOLEKSİYON · ${ART.length} ESER`)}</p></div>`);
 
   // tablolar
@@ -500,7 +511,7 @@ function build() {
   document.getElementById('door').addEventListener('click', leave);
 
   minX = 30;
-  if (bx === undefined) bx = doorX + dW + P * 14;   // kapının menzilinin hemen dışında başla
+  if (bx === undefined) bx = doorX + dW + P * 26;   // kapının menzilinin hemen dışında başla
   bx = Math.min(bx, worldW - 60);
   near = null;
 }
@@ -536,7 +547,11 @@ function loop(now) {
   bun.style.left = Math.round(bx - BW * P / 2) + 'px';
 
   // kamera tavşanı yumuşakça takip eder
-  const target = Math.max(0, Math.min(worldW - VW, bx - VW * 0.42));
+  // kamera: tavşan ekranın ortasındaki serbest bölgeden çıkınca takip eder
+  let target = cam;
+  if (bx - cam > VW * 0.58) target = bx - VW * 0.58;
+  else if (bx - cam < VW * 0.3) target = bx - VW * 0.3;
+  target = Math.max(0, Math.min(worldW - VW, target));
   cam += (target - cam) * Math.min(1, dt * 6);
   world.style.transform = `translateX(${-Math.round(cam)}px)`;
 
@@ -658,7 +673,7 @@ fly.addEventListener('click', closeArt);
 addEventListener('resize', () => { if (lbOpen && cur >= 0 && !busy) place(targetRect(ART[cur])); });
 
 // kapıya yaklaşınca (dokunmadan da) çıkılabilir
-const nearDoor = () => Math.abs(bx - (doorX + P * 13 / 2)) < P * 13 / 2 + P * 12;
+const nearDoor = () => Math.abs(bx - (doorX + P * 9)) < P * 9 + P * 24;
 
 function act() {
   if (near !== null) openArt(near);
