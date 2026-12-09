@@ -20,7 +20,9 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:#000; color:var(--wh); overflow:hidden; }
   body { position:fixed; inset:0; }   /* geniş #world sayfa genişliğini büyütmesin */
-  body { font-family:"JetBrains Mono", ui-monospace, monospace; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  body { font-family:"JetBrains Mono", ui-monospace, monospace; user-select:none; -webkit-user-select:none; touch-action:manipulation;
+         -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+  button, a { -webkit-tap-highlight-color:transparent; }
 
   #world { position:absolute; top:0; left:0; height:100dvh; will-change:transform; }
 
@@ -39,7 +41,7 @@
   }
   .art.near .spot { opacity:1; }
   .art img {
-    display:block; height:100%; width:auto; position:relative;
+    display:block; width:100%; height:100%; object-fit:cover; position:relative;   /* yer, resim gelmeden ölçüsüyle ayrılır */
     box-shadow:0 18px 40px rgba(0,0,0,.8);
     transition:box-shadow .3s, filter .3s; cursor:pointer; background:#111; filter:brightness(.82);
   }
@@ -78,6 +80,26 @@
   .pad button { width:56px; height:56px; background:#000; border:1px solid var(--line); color:var(--wh); font:inherit; font-size:18px; }
   .pad button:active { border-color:var(--red); color:var(--red); }
   @media (hover:none) and (pointer:coarse) { .pad { display:flex; } #help { display:none; } }
+
+  /* hız ayarı: sağ üstte, pad düğmeleriyle aynı dil */
+  #spd { position:fixed; top:calc(14px + env(safe-area-inset-top)); right:14px; z-index:4; display:flex; align-items:center;
+    border:1px solid var(--line); background:#000; font-size:11px; letter-spacing:.08em; color:var(--mut); }
+  #spd span { padding:0 10px; }
+  #spd b { color:var(--wh); font-weight:800; min-width:5ch; text-align:center; border-left:1px solid var(--line); line-height:34px; }
+  @media (hover:none) and (pointer:coarse) { #spd b { line-height:44px; } }
+  #spd button { width:34px; height:34px; background:#000; border:0; border-left:1px solid var(--line); color:var(--wh);
+    font:inherit; font-size:14px; cursor:pointer; }
+  #spd button:hover, #spd button:focus-visible { color:var(--red); outline:none; }
+  #spd button:active { color:var(--red); }
+  #spd button:disabled { color:#2a2a2a; cursor:default; }
+  @media (hover:none) and (pointer:coarse) { #spd button { width:44px; height:44px; font-size:16px; } }
+  body.lb #spd { opacity:0; pointer-events:none; }
+
+  /* indir düğmesi (büyük bakışta) */
+  .info .dl { display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding:9px 14px;
+    border:1px solid var(--line); color:var(--wh); text-decoration:none; font-size:11px; letter-spacing:.12em; }
+  .info .dl:hover, .info .dl:focus-visible { border-color:var(--red); color:var(--red); outline:none; }
+  .info .dl svg { width:12px; height:12px; }
 
   /* büyük bakış: tablo sağa büyür, bilgiler solda */
   #lb { position:fixed; inset:0; z-index:5; pointer-events:none; }
@@ -125,9 +147,10 @@
 <body>
   <div id="world"></div>
 
-  <div id="help">← → yürü · boşluk bak · ESC çık</div>
+  <div id="help">← → yürü · − + hız · boşluk bak · ESC çık</div>
   <div class="pad" style="left:14px"><button id="bl" aria-label="sola yürü">◀</button></div>
   <div class="pad" style="right:14px"><button id="br" aria-label="sağa yürü">▶</button></div>
+  <div id="spd" role="group" aria-label="yürüme hızı"><span>HIZ</span><button id="sDn" type="button" aria-label="yavaşlat">−</button><b id="sVal">1×</b><button id="sUp" type="button" aria-label="hızlandır">+</button></div>
 
   <div id="lb" role="dialog" aria-label="eser bilgisi">
     <div class="bg"></div>
@@ -142,6 +165,7 @@
         <dt>NEREDE</dt><dd class="i-where"></dd>
       </dl>
       <p class="desc"></p>
+      <a class="dl" download><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1v7M3 5l3 3 3-3M1 11h10"/></svg>İNDİR</a>
       <div class="keys">← → DİĞER ESER · BOŞLUK / ESC KAPAT</div>
     </div>
   </div>
@@ -151,46 +175,46 @@
 /* ---------- tablolar (sırayla) ---------- */
 const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
 const ART = [
-  { f:'gold', place:'Uffizi Gallery, Florence', src:'img/dogus.webp', w:1400, h:861, name:"Dawshan'ın Doğuşu",
-    orig:"Venüs'ün Doğuşu", by:'Sandro Botticelli', year:'yaklaşık 1485', tech:'Tuval üzerine tempera', where:'Uffizi Galerisi, Floransa',
-    desc:'Aşk tanrıçası Venüs bir deniz kabuğunun üstünde kıyıya geliyor. Rüzgâr tanrıları onu üflüyor, kıyıda da bir peri pelerin uzatıyor. Burada Venüs de rüzgârlar da peri de tavşan.' },
-  { f:'mat', place:'Czartoryski Museum, Kraków', src:'img/kadin.webp', w:1041, h:1400, name:'Dawshanlı Kadın',
-    orig:'Kakımlı Kadın', by:'Leonardo da Vinci', year:'yaklaşık 1489–1491', tech:'Ceviz panel üzerine yağlı boya', where:'Czartoryski Müzesi, Krakov',
-    desc:'Milano dükünün sevgilisi Cecilia Gallerani kucağında beyaz bir kakımla poz veriyor. Leonardo\'nun yalnızca dört kadın portresinden biri. Sol üstteki yazı tabloya sonradan eklenmiş ve yanlış. Burada hem poz veren hem de kucaktaki tavşan, yani tavşan tavşan seviyor.' },
   { f:'gold', place:'Louvre Museum, Paris', src:'img/dawshanlisa.webp', w:928, h:1400, name:'Dawshanlisa',
     orig:'Mona Lisa', by:'Leonardo da Vinci', year:'1503–1519', tech:'Kavak panel üzerine yağlı boya', where:'Louvre, Paris',
     desc:'Dünyanın en çok ziyaret edilen tablosu. Leonardo yıllarca üzerinde çalıştı, sınırları yumuşatıp birbirine karıştıran "sfumato" tekniğiyle o gizemli gülümsemeyi yarattı. Dawshan ise gülümsemiyor, ciddi ciddi bakıyor.' },
-  { f:'mat', place:'Sistine Chapel, Vatican City', src:'img/adem.webp', w:928, h:1400, name:"Dawshan'ın Yaratılışı",
-    orig:"Adem'in Yaratılışı", by:'Michelangelo', year:'yaklaşık 1512', tech:'Fresk', where:'Sistina Şapeli, Vatikan',
-    desc:'Sistina Şapeli\'nin tavanındaki bu sahne, birbirine neredeyse değen iki parmakla tarihin en çok taklit edilen görüntülerinden biri oldu. Michelangelo tavanı dört yılda, çoğunu iskelede yukarı bakarak boyadı. Bu versiyonda parmakların arasında minicik, parlayan bir tavşan var.' },
-  { f:'wood', place:'Mauritshuis, The Hague', src:'img/inci.webp', w:1184, h:1400, name:'İnci Küpeli Dawshan',
-    orig:'İnci Küpeli Kız', by:'Johannes Vermeer', year:'1665', tech:'Tuval üzerine yağlı boya', where:'Mauritshuis, Lahey',
-    desc:'"Kuzeyin Mona Lisa\'sı" diye anılan bu tablo aslında bir portre değil. Hayali bir yüzü gösteren bir "tronie". Vermeer\'in ışığı ve o tek inci küpe tablonun ünlü olmasını sağladı. Burada türbanın altından sarkık kulaklar çıkıyor ama küpe yerinde duruyor.' },
-  { f:'gold', place:'Château de Malmaison, Rueil-Malmaison', src:'img/alpler.webp', w:1180, h:1400, name:'Alpleri Geçen Dawshan',
-    orig:'Alpleri Geçen Napolyon', by:'Jacques-Louis David', year:'1801', tech:'Tuval üzerine yağlı boya', where:'Malmaison Şatosu, Fransa',
-    desc:'Napolyon gerçekte Alpleri sakin bir katırla geçti. Ama David\'den şaha kalkmış bir at ve dalgalanan bir pelerin istedi. Tablonun beş versiyonu var. Kayalara Hannibal ve Büyük Karl\'ın isimleri kazınmış. Bu versiyonda şapkanın altından sarkık kulaklar çıkıyor.' },
+  { f:'mat', place:'Czartoryski Museum, Kraków', src:'img/kadin.webp', w:1041, h:1400, name:'Dawshanlı Kadın',
+    orig:'Kakımlı Kadın', by:'Leonardo da Vinci', year:'yaklaşık 1489–1491', tech:'Ceviz panel üzerine yağlı boya', where:'Czartoryski Müzesi, Krakov',
+    desc:'Milano dükünün sevgilisi Cecilia Gallerani kucağında beyaz bir kakımla poz veriyor. Leonardo\'nun yalnızca dört kadın portresinden biri. Sol üstteki yazı tabloya sonradan eklenmiş ve yanlış. Burada hem poz veren hem de kucaktaki tavşan, yani tavşan tavşan seviyor.' },
   { f:'gold', place:'Louvre Museum, Paris', src:'img/ozgurluk.webp', w:1400, h:1128, name:'Halka Yol Gösteren Dawshan',
     orig:'Halka Yol Gösteren Özgürlük', by:'Eugène Delacroix', year:'1830', tech:'Tuval üzerine yağlı boya', where:'Louvre, Paris',
     desc:'1830 Temmuz Devrimi\'nde Paris barikatları. Bayrağı taşıyan kadın gerçek biri değil, Özgürlük\'ün kendisi. Delacroix devrimde savaşmadı ama "ülkem için savaşmadıysam en azından onun için resim yapayım" dedi. Burada barikattaki herkes tavşan.' },
+  { f:'mat', place:'Sistine Chapel, Vatican City', src:'img/adem.webp', w:928, h:1400, name:"Dawshan'ın Yaratılışı",
+    orig:"Adem'in Yaratılışı", by:'Michelangelo', year:'yaklaşık 1512', tech:'Fresk', where:'Sistina Şapeli, Vatikan',
+    desc:'Sistina Şapeli\'nin tavanındaki bu sahne, birbirine neredeyse değen iki parmakla tarihin en çok taklit edilen görüntülerinden biri oldu. Michelangelo tavanı dört yılda, çoğunu iskelede yukarı bakarak boyadı. Bu versiyonda parmakların arasında minicik, parlayan bir tavşan var.' },
+  { f:'gold', place:'Uffizi Gallery, Florence', src:'img/dogus.webp', w:1400, h:861, name:"Dawshan'ın Doğuşu",
+    orig:"Venüs'ün Doğuşu", by:'Sandro Botticelli', year:'yaklaşık 1485', tech:'Tuval üzerine tempera', where:'Uffizi Galerisi, Floransa',
+    desc:'Aşk tanrıçası Venüs bir deniz kabuğunun üstünde kıyıya geliyor. Rüzgâr tanrıları onu üflüyor, kıyıda da bir peri pelerin uzatıyor. Burada Venüs de rüzgârlar da peri de tavşan.' },
+  { f:'wood', place:'Mauritshuis, The Hague', src:'img/inci.webp', w:1184, h:1400, name:'İnci Küpeli Dawshan',
+    orig:'İnci Küpeli Kız', by:'Johannes Vermeer', year:'1665', tech:'Tuval üzerine yağlı boya', where:'Mauritshuis, Lahey',
+    desc:'"Kuzeyin Mona Lisa\'sı" diye anılan bu tablo aslında bir portre değil. Hayali bir yüzü gösteren bir "tronie". Vermeer\'in ışığı ve o tek inci küpe tablonun ünlü olmasını sağladı. Burada türbanın altından sarkık kulaklar çıkıyor ama küpe yerinde duruyor.' },
+  { f:'wood', place:'Pera Museum, Istanbul', src:'img/terbiyeci.webp', w:958, h:1400, name:'Dawshan Terbiyecisi',
+    orig:'Kaplumbağa Terbiyecisi', by:'Osman Hamdi Bey', year:'1906', tech:'Tuval üzerine yağlı boya', where:'Pera Müzesi, İstanbul',
+    desc:'Ney tutan yaşlı bir adam yerdeki kaplumbağaları eğitmeye çalışıyor. Tablo genelde sabrın ve yavaş ilerleyen değişimin hikâyesi olarak yorumlanır. Bu versiyonda kaplumbağaların yerini tavşanlar almış, yere de havuç ve marul serpilmiş.' },
   { f:'gold', place:'Musée Fabre, Montpellier', src:'img/dusmus.webp', w:1400, h:849, name:'Düşmüş Dawshan',
     orig:'Düşmüş Melek', by:'Alexandre Cabanel', year:'1847', tech:'Tuval üzerine yağlı boya', where:'Musée Fabre, Montpellier',
     desc:'Cennetten kovulan Lucifer kollarının arasından öfkeyle bakıyor, gözünde bir damla yaş var. Cabanel bunu 24 yaşında, Roma\'da öğrenciyken yaptı. Arkada melekler uçuyor. Burada küsen bir tavşan var.' },
   { f:'mat', place:'The Metropolitan Museum of Art, New York', src:'img/madame.webp', w:742, h:1400, name:'Madame Dawshan',
     orig:'Madame X', by:'John Singer Sargent', year:'1884', tech:'Tuval üzerine yağlı boya', where:'Metropolitan Sanat Müzesi, New York',
     desc:'Paris sosyetesinden Virginie Gautreau siyah elbisesiyle poz veriyor. Salon\'da sergilenince öyle bir skandal çıktı ki Sargent Paris\'i bırakıp Londra\'ya taşındı. Kadının adı da tablodan silinip "Madame X" oldu. Burada omuz askısı hâlâ yerinde.' },
+  { f:'gold', place:'Château de Malmaison, Rueil-Malmaison', src:'img/alpler.webp', w:1180, h:1400, name:'Alpleri Geçen Dawshan',
+    orig:'Alpleri Geçen Napolyon', by:'Jacques-Louis David', year:'1801', tech:'Tuval üzerine yağlı boya', where:'Malmaison Şatosu, Fransa',
+    desc:'Napolyon gerçekte Alpleri sakin bir katırla geçti. Ama David\'den şaha kalkmış bir at ve dalgalanan bir pelerin istedi. Tablonun beş versiyonu var. Kayalara Hannibal ve Büyük Karl\'ın isimleri kazınmış. Bu versiyonda şapkanın altından sarkık kulaklar çıkıyor.' },
   { f:'wood', place:"Musée d'Orsay, Paris", src:'img/kart.webp', w:1400, h:966, name:'Kart Oynayan Dawshanlar',
     orig:'Kart Oynayanlar', by:'Paul Cézanne', year:'1894–1895', tech:'Tuval üzerine yağlı boya', where:"Orsay Müzesi, Paris",
-    desc:'Cézanne Provence\'taki köylüleri kartlarına gömülmüş halde beş farklı tabloda çizdi. Kimse konuşmuyor, kimse kimseye bakmıyor. Serinin bir versiyonu dünyanın en pahalı tablolarından biri oldu. Burada iki tavşan aynı ciddiyetle oynuyor.' },
-  { f:'wood', place:'Pera Museum, Istanbul', src:'img/terbiyeci.webp', w:958, h:1400, name:'Dawshan Terbiyecisi',
-    orig:'Kaplumbağa Terbiyecisi', by:'Osman Hamdi Bey', year:'1906', tech:'Tuval üzerine yağlı boya', where:'Pera Müzesi, İstanbul',
-    desc:'Ney tutan yaşlı bir adam yerdeki kaplumbağaları eğitmeye çalışıyor. Tablo genelde sabrın ve yavaş ilerleyen değişimin hikâyesi olarak yorumlanır. Bu versiyonda kaplumbağaların yerini tavşanlar almış, yere de havuç ve marul serpilmiş.' }
+    desc:'Cézanne Provence\'taki köylüleri kartlarına gömülmüş halde beş farklı tabloda çizdi. Kimse konuşmuyor, kimse kimseye bakmıyor. Serinin bir versiyonu dünyanın en pahalı tablolarından biri oldu. Burada iki tavşan aynı ciddiyetle oynuyor.' }
 ];
 
 /* ---------- piksel tavşan ---------- */
 const SPR = {
   sit: ["....XX.XX...","....XX.XX...","....XX.XX...","....XX.XX...","....XXXXXX..","...XXXXXXXX.","...XXXXXoXXX","....XXXXXXX.","...XXXXXXX..","..XXXXXXXX..",".XXXXXXXXX..","wXXXXXXXXX..",".XXXXXXXXX..","..XXXX.XXXX."],
-  run1: ["......XX.XX..","......XX.XX..","......XX.XX..","......XXXXX..",".....XXXXXXX.",".....XXXXoXXX","..XXXXXXXXXXX",".XXXXXXXXXXX.","XXXXXXXXXXX..","XXXXXXXXXXX..",".XXXXXXXXX...","..XX....XX..."],
-  run2: [".....XX.XX...",".....XX.XX...","......XX.XX..","......XXXXX..",".....XXXXXXX.",".....XXXXoXXX","..XXXXXXXXXXX",".XXXXXXXXXXX.","XXXXXXXXXXX..","XXXXXXXXXXX..",".XXXXXXXXX...","XX........XX."]
+  run1: ["......XX.XX..","......XX.XX..","......XX.XX..","......XXXXX..",".....XXXXXXX.",".....XXXXoXXX","..XXXXXXXXXXX","wXXXXXXXXXXX.","XXXXXXXXXXX..","XXXXXXXXXXX..",".XXXXXXXXX...","..XX....XX..."],
+  run2: [".....XX.XX...",".....XX.XX...","......XX.XX..","......XXXXX..",".....XXXXXXX.",".....XXXXoXXX","..XXXXXXXXXXX","wXXXXXXXXXXX.","XXXXXXXXXXX..","XXXXXXXXXXX..",".XXXXXXXXX...","XX........XX."]
 };
 const BW = 13, BH = 14;
 const bun = document.createElement('canvas'); bun.id = 'bun'; bun.width = BW; bun.height = BH;
@@ -249,6 +273,21 @@ const sfx = {
 const world = document.getElementById('world');
 let VW, VH, floorY, P, worldW, doorX, arts = [];
 let bx, cam = 0, dir = 0, face = 1, walkT = 0, stepT = 0, near = null, lbOpen = false;
+let goTo = null;   // telefonda dokunulan yere yürü
+
+/* hız: kaydedilir, − / + ile değişir */
+const SPEEDS = [0.5, 0.75, 1, 1.5, 2];
+let si = SPEEDS.indexOf(+localStorage.getItem('dawshan-muse-hiz'));
+if (si < 0) si = 2;
+const sVal = document.getElementById('sVal'), sDn = document.getElementById('sDn'), sUp = document.getElementById('sUp');
+function setSpeed(i) {
+  si = Math.max(0, Math.min(SPEEDS.length - 1, i));
+  sVal.textContent = SPEEDS[si] + '×';
+  sDn.disabled = si === 0; sUp.disabled = si === SPEEDS.length - 1;
+  localStorage.setItem('dawshan-muse-hiz', SPEEDS[si]);
+}
+setSpeed(si);
+[[sDn, -1], [sUp, 1]].forEach(([b, d]) => b.addEventListener('click', e => { e.stopPropagation(); audio(); setSpeed(si + d); b.blur(); }));
 
 function build() {
   VW = document.documentElement.clientWidth; VH = document.documentElement.clientHeight;
@@ -312,11 +351,19 @@ function input() {
 let last = performance.now();
 function loop(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+  const k = SPEEDS[si];
   dir = lbOpen ? 0 : input();
+  if (dir || lbOpen) goTo = null;
+  if (!dir && goTo !== null) {
+    if (Math.abs(goTo - bx) < 6) goTo = null;
+    else dir = Math.sign(goTo - bx);
+  }
   if (dir) {
     face = dir;
-    bx = Math.max(30, Math.min(worldW - 50, bx + dir * Math.max(220, VW * 0.22) * dt));
-    walkT += dt; stepT -= dt;
+    let nx = bx + dir * Math.max(220, VW * 0.22) * k * dt;
+    if (goTo !== null && (goTo - nx) * dir < 0) { nx = goTo; goTo = null; }
+    bx = Math.max(30, Math.min(worldW - 50, nx));
+    walkT += dt * k; stepT -= dt * k;
     if (stepT <= 0) { sfx.step(); stepT = 0.3; }
     drawBun(Math.floor(walkT * 9) % 2 ? SPR.run2 : SPR.run1);
   } else {
@@ -384,7 +431,9 @@ function fillInfo(i) {
   const l = document.createElement('a'); l.href = mapUrl(a.place || a.where); l.target = '_blank'; l.rel = 'noopener';
   l.textContent = a.where + ' ↗'; l.title = 'haritada aç'; l.addEventListener('click', e => e.stopPropagation()); w.append(l);
   $('.desc').textContent = a.desc;
+  const dl = $('.dl'); dl.href = a.src; dl.download = 'dawshan-' + a.src.split('/').pop();
 }
+$('.dl').addEventListener('click', e => e.stopPropagation());
 
 function openArt(i) {
   if (busy) return;
@@ -399,13 +448,13 @@ function openArt(i) {
   fly.offsetWidth;                                  // başlangıç konumunu sabitle
   fly.style.transition = '';
   place(targetRect(ART[i]));
-  lb.classList.add('open');
+  lb.classList.add('open'); document.body.classList.add('lb');
 }
 
 function closeArt() {
   if (busy || cur < 0) return;
   busy = true; sfx.close();
-  lb.classList.remove('open');
+  lb.classList.remove('open'); document.body.classList.remove('lb');
   const r = wallRect(cur);
   place({ left: r.left, top: r.top, width: r.width, height: r.height });
   setTimeout(() => {
@@ -464,6 +513,8 @@ addEventListener('keydown', e => {
     return;
   }
   if (e.code === 'Escape') return leave();
+  if (['Minus', 'NumpadSubtract'].includes(e.code)) return setSpeed(si - 1);
+  if (['Equal', 'NumpadAdd'].includes(e.code)) return setSpeed(si + 1);
   if (['Space', 'Enter', 'ArrowUp', 'KeyW'].includes(e.code)) {
     e.preventDefault();
     act();
@@ -479,6 +530,11 @@ addEventListener('blur', () => keys.clear());
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => keys.delete(k)));
 });
 addEventListener('resize', () => build());
+// telefonda boş bir yere dokun: tavşan oraya yürür
+world.addEventListener('click', e => {
+  if (lbOpen || e.target.closest('.art img, .door, #hint')) return;
+  audio(); goTo = Math.max(30, Math.min(worldW - 50, e.clientX + cam));
+});
 
 build();
 requestAnimationFrame(loop);

@@ -12,7 +12,8 @@
 <style>
   :root { --red:#ff0000; --wh:#f5f5f5; --mut:#5c5c5c; --line:#222; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html, body { height:100%; background:#000; color:var(--wh); }
+  html, body { height:100%; background:#000; color:var(--wh); -webkit-tap-highlight-color:transparent; }
+  a, button { -webkit-tap-highlight-color:transparent; }
   body {
     font-family:"JetBrains Mono", ui-monospace, monospace;
     min-height:100dvh; display:grid; grid-template-rows:1fr auto; overflow:hidden;
@@ -56,11 +57,11 @@
   }
   nav a .pic { fill:var(--red); }
 
-  /* oyun: ekranın ortasında bir şerit */
+  /* oyun: bütün ekran tek alan; boyut ayarı sadece ölçeği ve zeminin yerini belirler */
   #game {
     position:fixed; inset:0; background:#000; display:none; z-index:10;
     flex-direction:column; align-items:center; justify-content:center; gap:14px;
-    user-select:none; -webkit-user-select:none;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation;
   }
   #game.open { display:flex; }
   #game.day .hud { color:#999; }
@@ -73,11 +74,7 @@
   }
   #pw .tag { background:var(--red); color:#000; padding:1px 6px; font-weight:800; }
   #game:focus { outline:none; }
-  #stage { position:relative; touch-action:manipulation; }
-  #stage.s { width:min(480px, 94vw); height:160px; }
-  #stage.m { width:min(760px, 94vw); height:230px; }
-  #stage.l { width:min(1040px, 94vw); height:320px; }
-  #stage.f { position:fixed; inset:0; width:auto; height:auto; }
+  #stage { position:fixed; inset:0; touch-action:manipulation; }
   #cv { width:100%; height:100%; display:block; image-rendering:pixelated; cursor:pointer; }
   #bar {
     position:fixed; top:22px; left:50%; transform:translateX(-50%); z-index:2;
@@ -418,12 +415,21 @@ function drawMap(map, x, y, fg) {
   }));
 }
 
+// eski şerit ölçüleri: oyun hâlâ bu kutuya göre ölçeklenir ama sahne bütün ekrana yayılır
+const STRIP = { s: [480, 160], m: [760, 230], l: [1040, 320] };
+let skyY = 0;
 function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  const s = Math.max(2, Math.floor(Math.min(w / 210, h / 75)));
-  W = Math.ceil(w / s); H = Math.ceil(h / s);
-  cv.width = W; cv.height = H; gy = Math.floor(H * 0.68);
-  BX = Math.round(Math.max(22, Math.min(W * 0.14, 90)));
+  const vw = stage.clientWidth, vh = stage.clientHeight;
+  const sz = STRIP[stage.classList[0]];
+  const sw = sz ? Math.min(sz[0], vw * 0.94) : vw, sh = sz ? Math.min(sz[1], vh) : vh;
+  const s = Math.max(2, Math.floor(Math.min(sw / 210, sh / 75)));
+  const top = (vh - sh) / 2, left = (vw - sw) / 2;
+  W = Math.ceil(vw / s); H = Math.ceil(vh / s);
+  cv.width = W; cv.height = H;
+  gy = Math.floor((top + sh * 0.68) / s);
+  skyY = Math.floor(top / s);
+  BX = Math.floor(left / s) + Math.round(Math.max(22, Math.min(sw / s * 0.14, 90)));
+  msg.style.top = Math.round(top + sh * 0.22) + 'px';
 }
 
 function reset() {
@@ -433,8 +439,8 @@ function reset() {
   for (const k in pw) pw[k] = 0;
   cheated = CHEAT.olumsuz || CHEAT.kanat;
   pebbles = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: 2 + Math.random() * 4 | 0, w: Math.random() < .3 ? 2 : 1 }));
-  stars = Array.from({ length: 18 }, () => ({ x: Math.random() * W, y: 3 + Math.random() * Math.max(4, gy - 34) | 0 }));
-  clouds = Array.from({ length: 3 }, (_, i) => ({ x: W * (0.2 + i * 0.35), y: 4 + Math.random() * Math.max(2, gy - 36) | 0 }));
+  stars = Array.from({ length: Math.max(18, Math.round(W / 12)) }, () => ({ x: Math.random() * W, y: 3 + Math.random() * Math.max(4, gy - 34) | 0 }));
+  clouds = Array.from({ length: 3 }, (_, i) => ({ x: W * (0.2 + i * 0.35), y: skyY + 4 + Math.random() * Math.max(2, gy - skyY - 36) | 0 }));
   hiEl.textContent = pad(hi); scEl.textContent = pad(0); renderPw(true);
 }
 
@@ -543,7 +549,7 @@ function draw(t) {
   if (phase < 1) {
     ctx.globalAlpha = 1 - phase;
     ctx.fillStyle = '#5a5a5a'; stars.forEach(st => ctx.fillRect(Math.round(st.x), st.y, 1, 1));
-    MOON.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'X') { ctx.fillStyle = '#d8d8d8'; ctx.fillRect(Math.round(W * 0.8) + x, 6 + y, 1, 1); } }));
+    MOON.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'X') { ctx.fillStyle = '#d8d8d8'; ctx.fillRect(Math.round(W * 0.8) + x, skyY + 6 + y, 1, 1); } }));
     ctx.globalAlpha = 1;
   }
   if (phase > 0) {
