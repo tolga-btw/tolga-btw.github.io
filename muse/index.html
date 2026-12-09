@@ -123,8 +123,8 @@
   #menu .row > span { width:48px; }
   #menu .row button { padding:6px 7px; font-size:11px; flex:1; text-align:center; color:var(--mut); }
   #menu .row button.on { color:var(--red); border-color:var(--red); }
-  #runs button { display:grid; place-items:center; height:32px; }
-  #runs .ico { width:auto; height:13px; }
+  #run { flex:1; accent-color:var(--red); cursor:pointer; min-width:0; }
+  #runV { width:5ch; text-align:right; color:var(--wh); font-weight:800; }
   #menu .acts { display:flex; gap:8px; margin-top:6px; }
   #menu .acts button { flex:1; height:42px; display:grid; place-items:center; color:var(--wh); }
   #menu .acts .ico { width:16px; height:16px; }
@@ -207,7 +207,7 @@
       <input id="vol" type="range" min="0" max="100" step="5">
     </div>
     <div class="row" id="runs"><span class="t-run"></span>
-      <button type="button" data-r="1.5"></button><button type="button" data-r="2"></button><button type="button" data-r="3"></button>
+      <input id="run" type="range" min="1.25" max="4" step="0.25"><b id="runV"></b>
     </div>
     <div class="acts"><button id="mResume" type="button"></button><button id="mExit" type="button"></button></div>
   </div>
@@ -330,11 +330,9 @@ const ICON = {
   exit: ["XXXXXX......", "X....X......", "X....X..X...", "X.......XX..", "X..XXXXXXXX.", "X..XXXXXXXXX", "X..XXXXXXXX.", "X.......XX..", "X....X..X...", "X....X......", "XXXXXX......", "............"],
   play: ["XX........", "XXXX......", "XXXXXX....", "XXXXXXXX..", "XXXXXXXXXX", "XXXXXXXXXX", "XXXXXXXX..", "XXXXXX....", "XXXX......", "XX........"]
 };
-// koşu hızı: 1, 2, 3 ok (hızlı sarma gibi)
-const chev = n => ["X..", "XX.", ".XX", "XX.", "X.."].map(r => Array(n).fill(r).join('.'));
 $$('#set').innerHTML = pix(ICON.gear); $$('#cSet').innerHTML = pix(ICON.gear);
 $$('#cExit').innerHTML = pix(ICON.exit); $$('#mExit').innerHTML = pix(ICON.exit); $$('#mResume').innerHTML = pix(ICON.play);
-document.querySelectorAll('#runs button').forEach((b, i) => { b.innerHTML = pix(chev(i + 1)); b.setAttribute('aria-label', b.dataset.r + '×'); b.title = b.dataset.r + '×'; });
+$$('#run').setAttribute('aria-label', L('run speed', 'koşu hızı'));
 $$('#mResume').title = L('resume', 'devam et'); $$('#mExit').title = L('exit museum', 'müzeden çık');
 
 /* ---------- piksel tavşan ---------- */
@@ -482,7 +480,7 @@ function input() {
 }
 const running = () => keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('padB');
 let runK = +localStorage.getItem('dawshan-muse-kos');
-if (![1.5, 2, 3].includes(runK)) runK = 2;
+if (!(runK >= 1.25 && runK <= 4)) runK = 2;
 
 let last = performance.now();
 function loop(now) {
@@ -644,7 +642,7 @@ function syncOpts() {
   const off = muted || vol === 0;
   muteEl.textContent = off ? L('OFF', 'KAPALI') : L('ON', 'AÇIK');
   muteEl.classList.toggle('on', !off);
-  menu.querySelectorAll('#runs button').forEach(b => b.classList.toggle('on', +b.dataset.r === runK));
+  $$('#run').value = runK; $$('#runV').textContent = runK + '×';
 }
 function openMenu() {
   if (menuOpen) return;
@@ -667,9 +665,8 @@ muteEl.addEventListener('click', () => {
   if (muted || vol === 0) { muted = false; if (vol === 0) vol = 60; } else muted = true;
   saveSound(); syncOpts(); sfx.tick();
 });
-menu.querySelectorAll('#runs button').forEach(b => b.addEventListener('click', () => {
-  runK = +b.dataset.r; localStorage.setItem('dawshan-muse-kos', runK); syncOpts(); sfx.tick();
-}));
+$$('#run').addEventListener('input', e => { runK = +e.target.value; localStorage.setItem('dawshan-muse-kos', runK); syncOpts(); });
+$$('#run').addEventListener('change', () => sfx.tick());
 $$('#mResume').addEventListener('click', closeMenu);
 $$('#mExit').addEventListener('click', leave);
 shade.addEventListener('click', closeMenu);
