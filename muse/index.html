@@ -434,7 +434,7 @@ const sfx = {
 /* ---------- sahneyi kur ---------- */
 const world = document.getElementById('world');
 const con = document.getElementById('con'), lbEl = document.getElementById('lb');
-let VW, VH, floorY, P, worldW, doorX, arts = [];
+let VW, VH, floorY, P, worldW, doorX, minX = 30, arts = [];
 let bx, cam = 0, dir = 0, face = 1, walkT = 0, stepT = 0, near = null, lbOpen = false, menuOpen = false, askOpen = false;
 
 function build() {
@@ -495,6 +495,7 @@ function build() {
   world.insertAdjacentHTML('beforeend', '<div id="hint"></div>');
   document.getElementById('door').addEventListener('click', leave);
 
+  minX = doorX + dW / 2;
   if (bx === undefined) bx = doorX + dW + 40;
   bx = Math.min(bx, worldW - 60);
   near = null;
@@ -519,7 +520,7 @@ function loop(now) {
   if (dir) {
     const k = running() ? runK : 1;
     face = dir;
-    bx = Math.max(30, Math.min(worldW - 50, bx + dir * Math.max(220, VW * 0.22) * k * dt));
+    bx = Math.max(minX, Math.min(worldW - 50, bx + dir * Math.max(220, VW * 0.22) * k * dt));   // kapının önünde durur
     walkT += dt * k; stepT -= dt * k;
     if (stepT <= 0) { sfx.step(); stepT = 0.3; }
     drawBun(Math.floor(walkT * 9) % 2 ? SPR.run2 : SPR.run1);
@@ -552,7 +553,8 @@ function loop(now) {
   if (show) {
     const k = TOUCH ? 'A' : L('space', 'boşluk');
     hint.innerHTML = `<b>${k}</b> · ` + (near !== null ? L('look', 'bak') : L('exit', 'çık'));
-    hint.style.left = Math.round(bx) + 'px';
+    const hw = hint.offsetWidth / 2 + 8;   // ekranın kenarından taşmasın
+    hint.style.left = Math.round(Math.max(cam + hw, Math.min(cam + VW - hw, bx))) + 'px';
     hint.style.top = (floorY + 16) + 'px';
   }
   requestAnimationFrame(loop);
