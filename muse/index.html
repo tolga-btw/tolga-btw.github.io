@@ -92,11 +92,11 @@
   }
   #con button { font:inherit; color:var(--wh); background:#0d0d0d; border:1px solid #2a2a2a; padding:0; cursor:pointer; touch-action:none; }
   /* yön tuşu: iki yarısı olan tek kapsül */
-  .dpad { display:flex; height:58px; border:1px solid #2a2a2a; border-radius:29px; background:#0d0d0d; overflow:hidden; }
+  .dpad { justify-self:start; display:flex; height:58px; border:1px solid #2a2a2a; border-radius:29px; background:#0d0d0d; overflow:hidden; }
   #con .dpad button { width:56px; height:100%; border:0; background:none; display:grid; place-items:center; }
   #con .dpad #cL { border-right:1px solid #1e1e1e; padding-left:6px; }
   #con .dpad #cR { padding-right:6px; }
-  #con .dpad .ico { width:auto; height:16px; }
+  #con .dpad .ico { width:auto; height:18px; }
   #con .dpad button.on { color:var(--red); background:#151515; }
   .mid { display:flex; flex-direction:column; align-items:center; gap:10px; }
   #con .mid button { width:46px; height:30px; border-radius:16px; display:grid; place-items:center; color:var(--mut); background:#000; }
@@ -132,6 +132,21 @@
   #menu .acts button { flex:1; height:42px; display:grid; place-items:center; color:var(--wh); }
   #menu .acts .ico { width:16px; height:16px; }
   #vol { flex:1; accent-color:var(--red); cursor:pointer; min-width:0; }
+
+  /* çıkış onayı */
+  #ask {
+    position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); z-index:10;
+    width:min(280px, 86vw); background:#000; border:1px solid #2a2a2a; padding:20px;
+    display:none; flex-direction:column; gap:14px; text-align:center;
+  }
+  #ask.open { display:flex; }
+  #ask p { font-size:13px; font-weight:800; letter-spacing:.06em; color:var(--wh); line-height:1.5; }
+  #ask .acts { display:flex; gap:8px; }
+  #ask button { flex:1; height:42px; display:grid; place-items:center; font:inherit; color:var(--wh); background:#000;
+    border:1px solid var(--line); cursor:pointer; }
+  #ask button:hover, #ask button:focus-visible { border-color:var(--red); color:var(--red); outline:none; }
+  #ask #aYes { color:var(--red); border-color:#5a0000; }
+  #ask .ico { width:16px; height:16px; }
 
   /* indir düğmesi (büyük bakışta) */
   .info .dl { display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding:9px 14px;
@@ -213,6 +228,10 @@
       <input id="run" type="range" min="1.25" max="4" step="0.25"><b id="runV"></b>
     </div>
     <div class="acts"><button id="mResume" type="button"></button><button id="mExit" type="button"></button></div>
+  </div>
+
+  <div id="ask" role="alertdialog"><p></p>
+    <div class="acts"><button id="aNo" type="button"></button><button id="aYes" type="button"></button></div>
   </div>
 
   <div id="lb" role="dialog">
@@ -412,7 +431,7 @@ const sfx = {
 const world = document.getElementById('world');
 const con = document.getElementById('con'), lbEl = document.getElementById('lb');
 let VW, VH, floorY, P, worldW, doorX, arts = [];
-let bx, cam = 0, dir = 0, face = 1, walkT = 0, stepT = 0, near = null, lbOpen = false, menuOpen = false;
+let bx, cam = 0, dir = 0, face = 1, walkT = 0, stepT = 0, near = null, lbOpen = false, menuOpen = false, askOpen = false;
 
 function build() {
   // telefonda ekran, konsolun üstünde kalan alan
@@ -470,7 +489,7 @@ function build() {
   bun.style.width = BW * P + 'px'; bun.style.height = BH * P + 'px';
   bun.style.top = (floorY - BH * P) + 'px';
   world.insertAdjacentHTML('beforeend', '<div id="hint"></div>');
-  document.getElementById('door').addEventListener('click', leave);
+  document.getElementById('door').addEventListener('click', askExit);
 
   if (bx === undefined) bx = doorX + dW + 40;
   bx = Math.min(bx, worldW - 60);
@@ -491,7 +510,7 @@ if (!(runK >= 1.25 && runK <= 4)) runK = 2;
 let last = performance.now();
 function loop(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-  dir = lbOpen || menuOpen ? 0 : input();
+  dir = lbOpen || menuOpen || askOpen ? 0 : input();
   if (dir) {
     const k = running() ? runK : 1;
     face = dir;
@@ -520,7 +539,7 @@ function loop(now) {
     near = n;
   }
   const hint = document.getElementById('hint');
-  const show = !lbOpen && !menuOpen && (near !== null || atDoor);
+  const show = !lbOpen && !menuOpen && !askOpen && (near !== null || atDoor);
   hint.classList.toggle('on', show);
   if (show) {
     const k = TOUCH ? 'A' : L('space', 'boşluk');
@@ -628,7 +647,7 @@ addEventListener('resize', () => { if (lbOpen && cur >= 0 && !busy) place(target
 
 function act() {
   if (near !== null) openArt(near);
-  else if (bx < doorX + P * 13 + 30) leave();
+  else if (bx < doorX + P * 13 + 30) askExit();
 }
 
 // telefonda: tabloyu kaydırarak da diğerine geçilir, dokununca kapanır
@@ -674,13 +693,38 @@ muteEl.addEventListener('click', () => {
 $$('#run').addEventListener('input', e => { runK = +e.target.value; localStorage.setItem('dawshan-muse-kos', runK); syncOpts(); });
 $$('#run').addEventListener('change', () => sfx.tick());
 $$('#mResume').addEventListener('click', closeMenu);
-$$('#mExit').addEventListener('click', leave);
-shade.addEventListener('click', closeMenu);
+$$('#mExit').addEventListener('click', askExit);
+shade.addEventListener('click', () => askOpen ? cancelExit() : closeMenu());
+
+/* ---------- çıkış onayı ---------- */
+const ask = $$('#ask');
+ask.querySelector('p').textContent = L('Leave the museum?', 'Müzeden çıkmak istiyor musun?');
+$$('#aNo').innerHTML = pix(ICON.play); $$('#aYes').innerHTML = pix(ICON.exit);
+$$('#aNo').setAttribute('aria-label', L('stay', 'kal')); $$('#aNo').title = L('stay', 'kal');
+$$('#aYes').setAttribute('aria-label', L('leave', 'çık')); $$('#aYes').title = L('leave', 'çık');
+function askExit() {
+  if (askOpen) return;
+  if (lbOpen) closeArt();
+  if (menuOpen) { menuOpen = false; menu.classList.remove('open'); $$('#cSet').classList.remove('on'); }
+  askOpen = true; keys.clear(); audio(); sfx.tick();
+  ask.classList.add('open'); shade.classList.add('open');
+  if (!TOUCH) $$('#aNo').focus();
+}
+function cancelExit() {
+  if (!askOpen) return;
+  askOpen = false; ask.classList.remove('open'); shade.classList.remove('open'); sfx.tick();
+}
+$$('#aNo').addEventListener('click', cancelExit);
+$$('#aYes').addEventListener('click', leave);
 $$('#set').addEventListener('click', e => { e.currentTarget.blur(); openMenu(); });
 
 /* ---------- klavye ---------- */
 addEventListener('keydown', e => {
   audio();
+  if (askOpen) {
+    if (e.code === 'Escape') { e.preventDefault(); cancelExit(); }
+    return;                                  // Enter / boşluk odaktaki düğmeye basar
+  }
   if (menuOpen) {
     if (e.code === 'Escape') { e.preventDefault(); closeMenu(); }
     return;
@@ -704,6 +748,7 @@ function hold(id, key, onPress) {
   const up = () => { keys.delete(key); b.classList.remove('on'); };
   b.addEventListener('pointerdown', e => {
     e.preventDefault(); audio(); b.classList.add('on');
+    if (askOpen) { if (key === 'padA') leave(); else if (key === 'padB') cancelExit(); return; }
     if (menuOpen) return;
     if (onPress && onPress()) return;     // tablo açıkken başka iş yapar
     keys.add(key);
@@ -716,7 +761,7 @@ hold('cR', 'padR', () => { if (lbOpen) { switchArt(1); return true; } });
 hold('cB', 'padB', () => { if (lbOpen) { closeArt(); return true; } });
 hold('cA', 'padA', () => { lbOpen ? closeArt() : act(); return true; });
 $$('#cSet').addEventListener('click', () => menuOpen ? closeMenu() : openMenu());
-$$('#cExit').addEventListener('click', leave);
+$$('#cExit').addEventListener('click', askExit);
 
 addEventListener('resize', () => build());
 
