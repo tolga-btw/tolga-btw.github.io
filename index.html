@@ -504,14 +504,19 @@ function step(dt) {
   posts.forEach(p => p.x -= v * dt);
   posts = posts.filter(p => p.x > -6);
   const lastX = posts.length ? posts[posts.length - 1].x : -999;
-  if (lastX < W - gap) spawn();
+  // güçler kazıkların arasında çıkar, iki yanında da boşluk kalır.
+  // yüksekteki için zıplayıp inecek kadar yer bırakılır; bitişik kazıkların arasına hiç düşmez.
+  const clr = it => it.h > 10 ? v * 0.32 + 10 : 14;
+  const itemW = it => POWER[it.type].map[0].length;
+  const room = items.every(it => W - (it.x + itemW(it)) >= clr(it));   // yeni kazık için yer var mı
+  if (lastX < W - gap && room) spawn();
 
-  // güçler
   itemT -= dt;
-  if (itemT <= 0 && lastX < W - 30) {
+  if (itemT <= 0) {
     const types = Object.keys(POWER);
-    items.push({ x: W + 8, h: Math.random() < .5 ? 3 : 20, type: types[Math.random() * types.length | 0] });
-    itemT = 9 + Math.random() * 9;
+    const it = { x: W + 8, h: Math.random() < .5 ? 3 : 20, type: types[Math.random() * types.length | 0] };
+    const lastEnd = posts.length ? posts[posts.length - 1].x + 4 : -999;
+    if (it.x - lastEnd >= clr(it)) { items.push(it); itemT = 9 + Math.random() * 9; }
   }
   const b = box();
   items = items.filter(it => {
