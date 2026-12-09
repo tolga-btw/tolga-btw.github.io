@@ -91,15 +91,13 @@
     display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px;
   }
   #con button { font:inherit; color:var(--wh); background:#0d0d0d; border:1px solid #2a2a2a; padding:0; cursor:pointer; touch-action:none; }
-  .dpad { position:relative; width:120px; height:120px; }
-  .dpad span { position:absolute; display:block; }
-  .dpad .v { top:0; bottom:0; left:40px; width:40px; background:#080808; border:1px solid #1a1a1a; }
-  .dpad .h { left:0; right:0; top:40px; height:40px; background:#0d0d0d; border:1px solid #2a2a2a; }
-  #con .dpad button { position:absolute; top:40px; width:40px; height:40px; border:0; background:none; font-size:15px; }
-  #con .dpad #cL { left:0; } #con .dpad #cR { right:0; }
-  #con .dpad button.on { color:var(--red); }
-  #con #cSet { width:46px; height:30px; border-radius:16px; display:grid; place-items:center; color:var(--mut); background:#000; }
-  #con #cSet.on { color:var(--red); border-color:var(--red); }
+  .dpad { display:flex; width:132px; height:52px; border:1px solid #2a2a2a; background:#0d0d0d; }
+  #con .dpad button { flex:1; height:100%; border:0; background:none; font-size:16px; }
+  #con .dpad #cL { border-right:1px solid #1e1e1e; }
+  #con .dpad button.on { color:var(--red); background:#141414; }
+  .mid { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  #con .mid button { width:46px; height:30px; border-radius:16px; display:grid; place-items:center; color:var(--mut); background:#000; }
+  #con .mid button.on { color:var(--red); border-color:var(--red); }
   .ab { justify-self:end; position:relative; width:128px; height:112px; }
   #con .cb { position:absolute; width:58px; height:58px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:18px; }
   #con .cb small { position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%); font-size:9px; font-weight:400; letter-spacing:.14em; color:var(--mut); white-space:nowrap; }
@@ -125,6 +123,11 @@
   #menu .row > span { width:48px; }
   #menu .row button { padding:6px 7px; font-size:11px; flex:1; text-align:center; color:var(--mut); }
   #menu .row button.on { color:var(--red); border-color:var(--red); }
+  #runs button { display:grid; place-items:center; height:32px; }
+  #runs .ico { width:auto; height:13px; }
+  #menu .acts { display:flex; gap:8px; margin-top:6px; }
+  #menu .acts button { flex:1; height:42px; display:grid; place-items:center; color:var(--wh); }
+  #menu .acts .ico { width:16px; height:16px; }
   #vol { flex:1; accent-color:var(--red); cursor:pointer; min-width:0; }
 
   /* indir düğmesi (büyük bakışta) */
@@ -187,9 +190,9 @@
   <button id="set" type="button"></button>
 
   <div id="con">
-    <div class="dpad"><span class="v"></span><span class="h"></span>
+    <div class="dpad">
       <button id="cL" type="button">◀</button><button id="cR" type="button">▶</button></div>
-    <button id="cSet" type="button"></button>
+    <div class="mid"><button id="cSet" type="button"></button><button id="cExit" type="button"></button></div>
     <div class="ab">
       <button class="cb" id="cB" type="button">B<small></small></button>
       <button class="cb" id="cA" type="button">A<small></small></button>
@@ -204,10 +207,9 @@
       <input id="vol" type="range" min="0" max="100" step="5">
     </div>
     <div class="row" id="runs"><span class="t-run"></span>
-      <button type="button" data-r="1.5">1.5×</button><button type="button" data-r="2">2×</button><button type="button" data-r="3">3×</button>
+      <button type="button" data-r="1.5"></button><button type="button" data-r="2"></button><button type="button" data-r="3"></button>
     </div>
-    <button class="main" id="mResume" type="button"></button>
-    <button class="main" id="mExit" type="button"></button>
+    <div class="acts"><button id="mResume" type="button"></button><button id="mExit" type="button"></button></div>
   </div>
 
   <div id="lb" role="dialog">
@@ -308,8 +310,7 @@ $$('#cA small').textContent = L('LOOK', 'BAK');
 $$('#menu h2').textContent = L('SETTINGS', 'AYARLAR');
 $$('.t-sound').textContent = L('SOUND', 'SES');
 $$('.t-run').textContent = L('RUN', 'KOŞU');
-$$('#mResume').textContent = L('RESUME', 'DEVAM ET');
-$$('#mExit').textContent = L('EXIT MUSEUM', 'MÜZEDEN ÇIK');
+
 $$('.t-by').textContent = L('ARTIST', 'RESSAM');
 $$('.t-year').textContent = L('YEAR', 'YIL');
 $$('.t-tech').textContent = L('MEDIUM', 'TEKNİK');
@@ -317,14 +318,24 @@ $$('.t-where').textContent = L('WHERE', 'NEREDE');
 $$('.dl span').textContent = L('DOWNLOAD', 'İNDİR');
 $$('.keys').textContent = L('← → OTHER WORKS · SPACE / ESC CLOSE', '← → DİĞER ESER · BOŞLUK / ESC KAPAT');
 [['#cL', L('walk left', 'sola yürü')], ['#cR', L('walk right', 'sağa yürü')], ['#cA', L('look', 'bak')], ['#cB', L('run', 'koş')],
- ['#cSet', L('settings', 'ayarlar')], ['#set', L('settings', 'ayarlar')], ['#menu', L('settings', 'ayarlar')],
+ ['#cSet', L('settings', 'ayarlar')], ['#cExit', L('exit museum', 'müzeden çık')],
+ ['#mResume', L('resume', 'devam et')], ['#mExit', L('exit museum', 'müzeden çık')], ['#set', L('settings', 'ayarlar')], ['#menu', L('settings', 'ayarlar')],
  ['#vol', L('volume', 'ses seviyesi')], ['#lb', L('about the work', 'eser bilgisi')]].forEach(([s, t]) => $$(s).setAttribute('aria-label', t));
 
-// piksel dişli ikonu (ayarlar)
-const GEAR = ["....XX....", ".X.XXXX.X.", "..XXXXXX..", ".XXX..XXX.", "XXX....XXX", "XXX....XXX", ".XXX..XXX.", "..XXXXXX..", ".X.XXXX.X.", "....XX...."];
-const gearSvg = '<svg class="ico" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">' +
-  GEAR.map((r, y) => [...r].map((c, x) => c === 'X' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '').join('')).join('') + '</svg>';
-$$('#set').innerHTML = gearSvg; $$('#cSet').innerHTML = gearSvg;
+// piksel ikonlar
+const pix = m => `<svg class="ico" viewBox="0 0 ${m[0].length} ${m.length}" fill="currentColor" aria-hidden="true">` +
+  m.map((r, y) => [...r].map((c, x) => c === 'X' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '').join('')).join('') + '</svg>';
+const ICON = {
+  gear: ["....XX....", ".X.XXXX.X.", "..XXXXXX..", ".XXX..XXX.", "XXX....XXX", "XXX....XXX", ".XXX..XXX.", "..XXXXXX..", ".X.XXXX.X.", "....XX...."],
+  exit: ["XXXXXX......", "X....X......", "X....X..X...", "X.......XX..", "X..XXXXXXXX.", "X..XXXXXXXXX", "X..XXXXXXXX.", "X.......XX..", "X....X..X...", "X....X......", "XXXXXX......", "............"],
+  play: ["XX........", "XXXX......", "XXXXXX....", "XXXXXXXX..", "XXXXXXXXXX", "XXXXXXXXXX", "XXXXXXXX..", "XXXXXX....", "XXXX......", "XX........"]
+};
+// koşu hızı: 1, 2, 3 ok (hızlı sarma gibi)
+const chev = n => ["X..", "XX.", ".XX", "XX.", "X.."].map(r => Array(n).fill(r).join('.'));
+$$('#set').innerHTML = pix(ICON.gear); $$('#cSet').innerHTML = pix(ICON.gear);
+$$('#cExit').innerHTML = pix(ICON.exit); $$('#mExit').innerHTML = pix(ICON.exit); $$('#mResume').innerHTML = pix(ICON.play);
+document.querySelectorAll('#runs button').forEach((b, i) => { b.innerHTML = pix(chev(i + 1)); b.setAttribute('aria-label', b.dataset.r + '×'); b.title = b.dataset.r + '×'; });
+$$('#mResume').title = L('resume', 'devam et'); $$('#mExit').title = L('exit museum', 'müzeden çık');
 
 /* ---------- piksel tavşan ---------- */
 const SPR = {
@@ -702,6 +713,7 @@ hold('cR', 'padR', () => { if (lbOpen) { switchArt(1); return true; } });
 hold('cB', 'padB', () => { if (lbOpen) { closeArt(); return true; } });
 hold('cA', 'padA', () => { lbOpen ? closeArt() : act(); return true; });
 $$('#cSet').addEventListener('click', () => menuOpen ? closeMenu() : openMenu());
+$$('#cExit').addEventListener('click', leave);
 
 addEventListener('resize', () => build());
 
