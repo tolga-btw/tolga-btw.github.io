@@ -13,10 +13,12 @@
   :root { --red:#ff0000; --wh:#f5f5f5; --mut:#5c5c5c; --line:#222; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:#000; color:var(--wh); -webkit-tap-highlight-color:transparent; }
+  /* tavşan ekrandan çıkarken sayfa genişlemesin: kaydırma çubuğu çıkmaz, telefonda yana kaymaz */
+  html { overflow:hidden; overscroll-behavior:none; }
   a, button { -webkit-tap-highlight-color:transparent; }
   body {
     font-family:"JetBrains Mono", ui-monospace, monospace;
-    min-height:100dvh; display:grid; grid-template-rows:1fr auto; overflow:hidden;
+    min-height:100dvh; display:grid; grid-template-rows:1fr auto; overflow:hidden; overflow:clip;
   }
   main { display:flex; flex-direction:column; align-items:center; gap:26px; padding:24px; place-self:center; }
 
@@ -74,30 +76,48 @@
     user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation;
   }
   #game.open { display:flex; }
-  #game.day .hud { color:#999; }
+  #game.day .hbtn { --c:#9a9a9a; background:#f5f5f5; }
+  #game.day .hud { color:#8a8a8a; }
   #game.day .hud b { color:#000; }
-  #game.day #pause { background:#f5f5f5; border-color:#ccc; color:#999; }
+  #game.day .hud b i { color:#c4c4c4; }
+  #game.day #sc .f { fill:#ff0000; } #game.day #sc .r { fill:#a80000; } #game.day #sc .d { fill:#4a0000; }
+  #game.day #sc .z .f { fill:#d6d6d6; }
+  #game.day #sc .z .r, #game.day #sc .z .d { fill:#e6e6e6; }
   #game.day #msg big { color:#000; }
   #pw {
-    position:fixed; top:62px; left:50%; transform:translateX(-50%); z-index:2;
+    position:fixed; top:84px; left:50%; transform:translateX(-50%); z-index:2;
     display:flex; gap:14px; font-size:11px; letter-spacing:.08em; color:var(--red); white-space:nowrap;
   }
   #pw .tag { background:var(--red); color:#000; padding:1px 6px; font-weight:800; }
   #game:focus { outline:none; }
   #stage { position:fixed; inset:0; touch-action:manipulation; }
   #cv { width:100%; height:100%; display:block; image-rendering:pixelated; cursor:pointer; }
+  /* üst çubuk (arcade): solda bilgi, ortada logo gibi blok piksel puan, sağda durdurma.
+     iki buton aynı genişlikte, puan tam ortada kalır */
   #bar {
-    position:fixed; top:22px; left:50%; transform:translateX(-50%); z-index:2;
-    display:flex; align-items:center; gap:16px;
+    position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:2;
+    display:grid; grid-template-columns:34px auto 34px; align-items:center; gap:22px;
   }
-  .hud { font-size:12px; color:var(--mut); letter-spacing:.06em; white-space:nowrap; }
-  .hud b { color:var(--wh); font-weight:800; margin-right:14px; }
-  #pause {
-    width:32px; height:32px;
-    border:1px solid var(--line); background:#000; color:var(--mut);
-    font:inherit; font-size:11px; font-weight:800; letter-spacing:-.1em; cursor:pointer;
+  .hud { display:flex; flex-direction:column; align-items:center; gap:7px; color:#6a6a6a; white-space:nowrap; line-height:1; }
+  .hud .now { display:flex; align-items:center; gap:8px; }
+  .hud .now span { color:var(--red); font-size:10px; font-weight:800; letter-spacing:.1em; writing-mode:vertical-rl; transform:rotate(180deg); }
+  #sc { height:22px; width:auto; display:block; shape-rendering:crispEdges; }
+  #sc .f { fill:#f5f5f5; } #sc .r { fill:#ff0000; } #sc .d { fill:#7a0000; }
+  #sc .z .f { fill:#303030; } #sc .z .r, #sc .z .d { fill:#1a1a1a; }   /* baştaki sıfırlar sönük */
+  .hud .hi { font-size:10px; letter-spacing:.14em; font-variant-numeric:tabular-nums; }
+  .hud .hi b { color:var(--wh); font-weight:800; margin-left:6px; }
+  .hud b i { font-style:normal; color:#3a3a3a; }
+  /* piksel buton: köşeleri kırık çerçeve + altında kırmızı dudak (logodaki gölge gibi) */
+  .hbtn {
+    --c:#5a5a5a;
+    width:34px; height:34px; display:grid; place-items:center; padding:0; border:0; cursor:pointer;
+    background:#000; color:var(--c);
+    box-shadow: 0 -2px 0 0 var(--c), 0 2px 0 0 var(--c), -2px 0 0 0 var(--c), 2px 0 0 0 var(--c), 0 6px 0 0 #7a0000;
+    transition:color .12s, box-shadow .12s, transform .08s;
   }
-  #pause:hover, #pause:focus-visible { color:var(--red); border-color:var(--red); outline:none; }
+  .hbtn svg { height:16px; width:auto; shape-rendering:crispEdges; fill:currentColor; display:block; }
+  .hbtn:hover, .hbtn:focus-visible { --c:var(--red); outline:none; }
+  .hbtn:active { transform:translateY(3px); box-shadow: 0 -2px 0 0 var(--c), 0 2px 0 0 var(--c), -2px 0 0 0 var(--c), 2px 0 0 0 var(--c), 0 3px 0 0 #7a0000; }
   #msg { position:absolute; left:0; right:0; top:22%; text-align:center; font-size:12px; color:var(--mut); line-height:1.9; pointer-events:none; }
   #msg b { color:var(--red); }
   #msg big { display:block; font-size:18px; font-weight:800; color:var(--wh); }
@@ -111,27 +131,48 @@
   #game.day #msg .ov button[data-a="again"] { color:var(--red); border-color:var(--red); }
 
   /* duraklatma menüsü */
-  #menu {
+  #game .panel {
     position:fixed; left:50%; top:50%; transform:translate(-50%, -50%); z-index:3;
     width:min(300px, 90vw); background:#000; border:1px solid #2a2a2a; padding:20px;
     display:none; flex-direction:column; gap:10px; font-size:12px; color:var(--mut); letter-spacing:.06em;
   }
-  #menu.open { display:flex; }
-  #menu h2 { font-size:15px; color:var(--wh); font-weight:800; letter-spacing:.1em; }
-  #menu .stats { display:flex; justify-content:space-between; padding:10px 0 12px; border-bottom:1px solid var(--line); margin-bottom:4px; }
-  #menu .stats b { display:block; font-size:20px; color:var(--wh); margin-top:2px; }
-  #menu .stats div:first-child b { color:var(--red); }
-  #menu button {
+  #game .panel.open { display:flex; }
+  #game .panel h2 { font-size:15px; color:var(--wh); font-weight:800; letter-spacing:.1em; }
+  #game .panel .stats { display:flex; justify-content:space-between; padding:10px 0 12px; border-bottom:1px solid var(--line); margin-bottom:4px; }
+  #game .panel .stats b { display:block; font-size:20px; color:var(--wh); margin-top:2px; }
+  #game .panel .stats div:first-child b { color:var(--red); }
+  #game .panel button {
     font:inherit; letter-spacing:.08em; color:var(--wh); background:#000;
     border:1px solid var(--line); padding:9px 10px; cursor:pointer; text-align:left;
   }
-  #menu button:hover, #menu button:focus-visible { border-color:var(--red); color:var(--red); outline:none; }
-  #menu button.main::before { content:"▸ "; color:var(--red); }
-  #menu .row { display:flex; align-items:center; gap:8px; margin-top:6px; }
-  #menu .row > span { width:48px; }
-  #menu .row button { padding:6px 7px; font-size:11px; flex:1; text-align:center; color:var(--mut); }
-  #menu .row button.on { color:var(--red); border-color:var(--red); }
+  #game .panel button:hover, #game .panel button:focus-visible { border-color:var(--red); color:var(--red); outline:none; }
+  #game .panel button.main::before { content:"▸ "; color:var(--red); }
+  #game .panel .row { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  #game .panel .row > span { width:48px; flex:none; }
+  #game .panel .row button { padding:6px 7px; font-size:11px; flex:1; text-align:center; color:var(--mut); }
+  #game .panel .row button.on { color:var(--red); border-color:var(--red); }
   #vol { flex:1; accent-color:var(--red); cursor:pointer; min-width:0; }
+  /* ay menüsü (hileler): gece aya dokununca açılır */
+  #game #moon { width:min(340px, 94vw); gap:6px; max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
+  #game #moon h2 { display:flex; align-items:center; gap:10px; }
+  #game #moon h2 svg { width:16px; height:16px; shape-rendering:crispEdges; flex:none; }
+  #game #moon .note { font-size:10px; color:#777; margin:-2px 0 4px; }
+  #game #moon .sec { font-size:10px; color:#777; letter-spacing:.12em; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+  #game #moon .row { margin-top:2px; min-height:30px; }
+  #game #moon .row > span { width:84px; font-size:11px; }
+  #game #moon output { width:34px; flex:none; text-align:right; color:var(--wh); font-size:11px; }
+  #game #moon .end { display:flex; gap:8px; margin-top:12px; }
+  #game #moon .end button { flex:1; text-align:center; }
+  /* güçler (bilgi) */
+  #game #help { width:min(340px, 94vw); gap:0; max-height:calc(100dvh - 24px); overflow-y:auto; }
+  #game #help .p { display:grid; grid-template-columns:44px 1fr; gap:4px 14px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line); }
+  #game #help .p img { height:auto; image-rendering:pixelated; grid-row:span 2; justify-self:center; }
+  #game #help .p b { color:var(--wh); font-size:12px; display:flex; justify-content:space-between; }
+  #game #help .p b small { color:var(--red); font-size:11px; font-weight:400; }
+  #game #help .p p { font-size:11px; line-height:1.6; color:var(--mut); }
+  #game #help .note { font-size:10px; color:#777; line-height:1.6; margin:12px 0 14px; }
+  #game #help > button { text-align:center; }
+  #game .panel input[type=range] { flex:1; accent-color:var(--red); cursor:pointer; min-width:0; }
   #stage.dim canvas, #stage.dim #msg, #game.paused #bar { opacity:.25; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -170,11 +211,15 @@
       <div id="msg"></div>
     </div>
     <div id="bar">
-      <div class="hud">HI <b id="hi">00000</b><b id="sc">00000</b></div>
-      <button id="pause" type="button" aria-label="pause" data-tr-aria="duraklat">II</button>
+      <button id="info" class="hbtn" type="button" aria-label="powers" data-tr-aria="güçler"><svg viewBox="0 0 3 8" aria-hidden="true"><rect x="1" y="0" width="1" height="1"/><rect x="0" y="2" width="2" height="1"/><rect x="1" y="3" width="1" height="4"/><rect x="0" y="7" width="3" height="1"/></svg></button>
+      <div class="hud">
+        <div class="now"><span>SC</span><svg id="sc" aria-label="score" data-tr-aria="puan"></svg></div>
+        <div class="hi"><span>HI</span><b id="hi">00000</b></div>
+      </div>
+      <button id="pause" class="hbtn" type="button" aria-label="pause" data-tr-aria="duraklat"><svg viewBox="0 0 5 8" aria-hidden="true"><rect x="0" y="0" width="2" height="8"/><rect x="3" y="0" width="2" height="8"/></svg></button>
     </div>
     <div id="pw" aria-live="polite"></div>
-    <div id="menu" role="dialog" aria-label="game menu" data-tr-aria="oyun menüsü">
+    <div id="menu" class="panel" role="dialog" aria-label="game menu" data-tr-aria="oyun menüsü">
       <h2 data-tr="DURAKLATILDI">PAUSED</h2>
       <div class="stats">
         <div><span data-tr="PUAN">SCORE</span><b id="mSc">00000</b></div>
@@ -194,6 +239,8 @@
       </div>
       <button class="main" id="mHome" type="button" style="margin-top:8px" data-tr="ANA MENÜ">HOME</button>
     </div>
+    <div id="moon" class="panel" role="dialog" aria-label="moon cheats" data-tr-aria="ay hileleri"></div>
+    <div id="help" class="panel" role="dialog" aria-label="powers" data-tr-aria="güçler"></div>
   </div>
 
 <script>
@@ -357,8 +404,8 @@ async function roam() {
   bunny.style.transform = ''; await rest(200); bunny.innerHTML = sitHTML; // yerinde oturur
   roaming = false;
 }
-// sayfa açılınca 3.25 sn sonra ilk koşu (fark edilsin), sonra her oturuşundan 8 sn sonra yine
-(async function loopRoam(wait) { await rest(wait); await roam(); loopRoam(8000); })(3250);
+// sayfa açılınca 1.75 sn sonra ilk koşu (fark edilsin), sonra her oturuşundan 8 sn sonra yine
+(async function loopRoam(wait) { await rest(wait); await roam(); loopRoam(8000); })(1750);
 
 /* ---------- ses efektleri: Web Audio ile anlık üretilir, hiçbir ses dosyası yok ---------- */
 const SFX = (() => {
@@ -429,6 +476,40 @@ const IMGN = { run1: bake(SPR.run1), run2: bake(SPR.run2), jump: bake(SPR.jump) 
 const IMGD = { run1: bake(SPR.run1, '#8a8a8a'), run2: bake(SPR.run2, '#8a8a8a'), jump: bake(SPR.jump, '#8a8a8a') };
 
 const pad = n => String(Math.floor(n)).padStart(5, '0');
+// puan rakamları: ana sayfadaki logo gibi beyaz yüz, altında kırmızı ve koyu kırmızı kalınlık
+const DIG = {
+  0: [".XXXX.", "XX..XX", "XX..XX", "XX..XX", "XX..XX", "XX..XX", "XX..XX", "XX..XX", ".XXXX."],
+  1: ["..XX..", ".XXX..", "XXXX..", "..XX..", "..XX..", "..XX..", "..XX..", "..XX..", "XXXXXX"],
+  2: [".XXXX.", "XX..XX", "....XX", "....XX", "...XX.", "..XX..", ".XX...", "XX....", "XXXXXX"],
+  3: [".XXXX.", "XX..XX", "....XX", "....XX", "..XXX.", "....XX", "....XX", "XX..XX", ".XXXX."],
+  4: ["...XX.", "..XXX.", ".XXXX.", "XX.XX.", "XX.XX.", "XXXXXX", "...XX.", "...XX.", "...XX."],
+  5: ["XXXXXX", "XX....", "XX....", "XXXXX.", "....XX", "....XX", "....XX", "XX..XX", ".XXXX."],
+  6: [".XXXX.", "XX....", "XX....", "XXXXX.", "XX..XX", "XX..XX", "XX..XX", "XX..XX", ".XXXX."],
+  7: ["XXXXXX", "....XX", "....XX", "...XX.", "...XX.", "..XX..", "..XX..", "..XX..", "..XX.."],
+  8: [".XXXX.", "XX..XX", "XX..XX", "XX..XX", ".XXXX.", "XX..XX", "XX..XX", "XX..XX", ".XXXX."],
+  9: [".XXXX.", "XX..XX", "XX..XX", "XX..XX", ".XXXXX", "....XX", "....XX", "XX..XX", ".XXXX."]
+};
+function pixRuns(g, ox, oy, cls) {
+  let out = '';
+  g.forEach((row, y) => { let re = /X+/g, m; while ((m = re.exec(row))) out += `<rect class="${cls}" x="${ox + m.index}" y="${oy + y}" width="${m[0].length + .02}" height="1.02"/>`; });
+  return out;
+}
+function setScore(n) {
+  const t = pad(n); if (scEl.dataset.v === t) return; scEl.dataset.v = t;
+  const z = t.match(/^0*(?=.)/)[0].length;
+  let out = '';
+  [...t].forEach((ch, i) => {
+    const g = DIG[ch], x = i * 8;
+    out += `<g${i < z ? ' class="z"' : ''}>${pixRuns(g, x, 2, 'd')}${pixRuns(g, x, 1, 'r')}${pixRuns(g, x, 0, 'f')}</g>`;
+  });
+  scEl.setAttribute('viewBox', '0 0 38 11'); scEl.innerHTML = out;
+}
+// HI: baştaki sıfırlar sönük; sadece değişince yazılır
+function setNum(el, n) {
+  const t = pad(n); if (el.dataset.v === t) return; el.dataset.v = t;
+  const z = t.match(/^0*(?=.)/)[0];
+  el.innerHTML = (z ? `<i>${z}</i>` : '') + t.slice(z.length);
+}
 const G = 620, JV = 172;
 let BX = 22;
 let W, H, gy, state, by, vy, speed, score, posts, gap, pebbles, last, raf, overAt;
@@ -470,6 +551,13 @@ const POWER = {
 };
 const pw = { havuc: 0, turbo: 0, kanat: 0 };
 const CHEAT = { olumsuz: false, kanat: false };
+// ay menüsünün ayarları: sayfa kapanınca unutulur
+const DEF = { dur: { havuc: 6, turbo: 7, kanat: 8 }, spd: 1, air: 1 };
+const CFG = { dur: { ...DEF.dur }, spd: DEF.spd, air: DEF.air, sky: 'cycle' };   // air = havada kaç kez daha zıplanır
+// gökyüzü: cycle = 500 puanda bir döner · night / day = hep öyle kalır (oyunu kolaylaştırmaz, hile sayılmaz)
+const skyLock = () => CFG.sky === 'night' ? 0 : CFG.sky === 'day' ? 1 : null;
+const cheatsOn = () => CHEAT.olumsuz || CHEAT.kanat || CFG.spd !== DEF.spd || CFG.air !== DEF.air
+  || Object.keys(DEF.dur).some(k => CFG.dur[k] !== DEF.dur[k]);
 const invincible = () => pw.havuc > 0 || CHEAT.olumsuz;
 const canDouble  = () => pw.kanat > 0 || CHEAT.kanat;
 
@@ -486,9 +574,182 @@ function drawMap(map, x, y, fg) {
   }));
 }
 
+/* ---------- gece gökyüzü: gezegenler, uçan daire, roket, kayan yıldız ----------
+   hepsi gökyüzüyle birlikte sola akıp gider; sadece ay sabit. gündüz yenisi çıkmaz. */
+function bakeMap(map, pal) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = map[0].length; c.height = map.length;
+  map.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c;
+}
+// gezegen: sol üstten ışık alan piksel küre; istenirse bant, leke, eğik halka
+function bakePlanet(o) {
+  const r = o.r, a = o.ring ? r * 2.2 : 0, b = r * 0.8;
+  const cx = Math.ceil(Math.max(a, r)) + 1, cy = r + 1;
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = cx * 2 + 1; c.height = cy * 2 + 1;
+  for (let py = 0; py < c.height; py++) for (let px = 0; px < c.width; px++) {
+    const dx = px - cx, dy = py - cy, inP = dx * dx + dy * dy <= r * r + r * 0.6;
+    let col = null;
+    if (o.ring) {
+      const ry = dy + dx * 0.2, e = (dx / a) ** 2 + (ry / b) ** 2;    // eğik halka
+      const onR = e >= 0.5 && e <= 1;
+      if (onR && (!inP || ry > 0)) col = e < 0.72 ? o.ring[0] : o.ring[1];   // önde gezegeni örter, arkada gezegenin ardında kalır
+    }
+    if (!col && inP) {
+      const nx = dx / r, ny = dy / r, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      const lit = -nx * 0.5 - ny * 0.45 + nz * 0.75;
+      let pal = o.c;
+      if (o.bands && Math.floor((dy + r + 0.5) / o.bands) % 2) pal = o.alt;
+      col = pal[lit > 0.8 ? 0 : lit > 0.45 ? 1 : lit > 0.1 ? 2 : 3];
+      (o.spots || []).forEach(([sx, sy, rx, ry2, sc]) => { if (((dx - sx) / rx) ** 2 + ((dy - sy) / ry2) ** 2 <= 1) col = lit > 0.1 ? sc[0] : sc[1]; });
+    }
+    if (col) { g.fillStyle = col; g.fillRect(px, py, 1, 1); }
+  }
+  return { img: c, cx, cy, r, sp: o.sp, moon: o.moon };
+}
+const PLANETS = [
+  // halkalı
+  bakePlanet({ r: 5, sp: 0.1, c: ['#d2d2d2', '#a6a6a6', '#747474', '#444'], ring: ['#bdbdbd', '#7d7d7d'] }),
+  // kızıl, kraterli
+  bakePlanet({ r: 4, sp: 0.13, c: ['#e5493d', '#b72c22', '#7f1a14', '#45100c'], spots: [[-1, -1, 1.5, 1.2, ['#8f2018', '#3a0d0a']], [2, 2, 1, 0.9, ['#8f2018', '#3a0d0a']]] }),
+  // çizgili dev, kırmızı lekeli
+  bakePlanet({ r: 8, sp: 0.08, bands: 2, c: ['#d6d6d6', '#b0b0b0', '#808080', '#4a4a4a'], alt: ['#b8b8b8', '#929292', '#666', '#383838'], spots: [[2, 3, 2.6, 1.5, ['#c3342a', '#6e1a14']]] }),
+  // küçük, uydulu
+  bakePlanet({ r: 3, sp: 0.12, moon: true, c: ['#c4ccd2', '#949ea6', '#646d74', '#3a4046'] })
+];
+// uçan daire: cam kubbenin içinde yeşil uzaylı; ışıklar sırayla yanar
+const UFO_MAP = [
+  "....ccccc....",
+  "...cqGqGqc...",
+  "..cqqGGGqqc..",
+  "..cqGkGkGqc..",
+  "..cqqGGGqqc..",
+  ".hhhhhhhhhhh.",
+  "hh1hh2hh1hh2h",
+  ".ddddddddddd."];
+const UFO_PAL = { c: '#7d8b96', q: '#16202a', G: '#5fd35f', k: '#0b130b', h: '#a8a8a8', d: '#5a5a5a' };
+const UFO = [bakeMap(UFO_MAP, { ...UFO_PAL, 1: RED, 2: '#f5f5f5' }), bakeMap(UFO_MAP, { ...UFO_PAL, 1: '#f5f5f5', 2: RED })];
+// roket: burnu solda, arkasında titreyen alev
+const ROCKET = bakeMap([
+  ".........RR...",
+  "...wwwwwwwR...",
+  ".wwwwwwwwwww..",
+  "wwwwwkkwwwwww.",
+  ".wwwwwwwwwww..",
+  "...wwwwwwwR...",
+  ".........RR..."], { w: '#d8d8d8', k: '#3a4a5a', R: RED });
+
+let planets = [], flyers = [], shooters = [], planetT = 0, flyerT = 0, shootT = 0, lastPlanet = -1;
+const skyTop = () => hudY;
+const skyBot = h => Math.max(skyTop(), gy - 30 - h);     // tavşanın zıpladığı yere inmesin
+function addPlanet(x) {
+  let k; do k = Math.random() * PLANETS.length | 0; while (k === lastPlanet && PLANETS.length > 1);
+  lastPlanet = k;
+  const P = PLANETS[k], h = P.img.height;
+  planets.push({ P, x: x ?? W + 2, y: skyTop() + Math.random() * (skyBot(h) - skyTop()) | 0 });
+  planets.sort((a, b) => a.P.sp - b.P.sp);              // yavaş olan (uzak) arkada
+}
+function resetSky() {
+  planets = []; flyers = []; shooters = []; lastPlanet = -1;
+  addPlanet(W * (0.25 + Math.random() * 0.3) | 0);        // açılışta biri zaten gökte
+  planetT = 10 + Math.random() * 8; flyerT = 6 + Math.random() * 6; shootT = 2 + Math.random() * 3;
+}
+function stepSky(dt, v) {
+  const night = phaseTo === 0;
+  planets.forEach(p => p.x -= v * dt * p.P.sp);
+  planets = planets.filter(p => p.x > -p.P.img.width - 2);
+  if ((planetT -= dt) <= 0 && night && planets.length < 2) { addPlanet(); planetT = 9 + Math.random() * 10; }
+
+  flyers.forEach(f => {
+    f.t += dt;
+    if (f.kind === 'ufo') {
+      f.bt -= dt;
+      if (f.bt <= -0.9) f.bt = 1.5 + Math.random() * 2;    // ışın 0.9 sn yanar, sonra bekler
+      const slow = f.bt < 0 ? 0.35 : 1;                  // ışın atarken yavaşlar
+      f.x += (f.vx * slow - v * 0.12) * dt;
+      f.y = f.y0 + Math.sin(f.t * 2.2) * 1.5;
+    } else { f.x += (f.vx - v * 0.12) * dt; f.y += f.vy * dt; }
+  });
+  flyers = flyers.filter(f => f.x > -24 && f.y > -12);
+  if ((flyerT -= dt) <= 0 && night && !flyers.length) {
+    const ufo = Math.random() < 0.55;
+    const y0 = skyTop() + Math.random() * (skyBot(ufo ? 20 : 10) - skyTop());
+    flyers.push(ufo ? { kind: 'ufo', x: W + 2, y0, y: y0, t: 0, vx: -(24 + Math.random() * 10), bt: 1 + Math.random() * 2 }
+                    : { kind: 'rocket', x: W + 2, y: Math.max(skyTop() + 12, skyBot(8)), t: 0, vx: -(80 + Math.random() * 30), vy: -(7 + Math.random() * 6) });
+    flyerT = 18 + Math.random() * 12;
+  }
+
+  shooters.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; });
+  shooters = shooters.filter(s => s.life > 0);
+  if ((shootT -= dt) <= 0 && night) {
+    shooters.push({ x: W * (0.35 + Math.random() * 0.6), y: skyTop() + Math.random() * Math.max(4, (skyBot(0) - skyTop()) * 0.5), vx: -150, vy: 50, life: 0.5 });
+    shootT = 3 + Math.random() * 4.5;   // eskisinin iki katı sık
+  }
+}
+// ay: hep aynı yerde; gece ona dokununca hile menüsü açılır.
+// gündüze dönerken ay ufka iner, indiği yerden güneş doğar (geceye dönerken tersi)
+const moonX = () => Math.round(W * 0.8), moonY = () => skyY + 6;
+const SUN = [
+  [".....r.....", "...........", "....XXX....", "...XXXXX...", "..XXXXXXX..", "r.XXXXXXX.r", "..XXXXXXX..", "...XXXXX...", "....XXX....", "...........", ".....r....."],
+  ["...........", ".r.......r.", "....XXX....", "...XXXXX...", "..XXXXXXX..", "..XXXXXXX..", "..XXXXXXX..", "...XXXXX...", "....XXX....", ".r.......r.", "..........."]
+].map(m => bakeMap(m, { X: RED, r: '#ff6a5c' }));
+const MOONI = bakeMap(MOON, { X: '#d8d8d8' });
+const ease = k => k * k * (3 - 2 * k);
+// gökteki cisim şu an nerede: phase 0-0.5 ay batıyor, 0.5-1 güneş doğuyor
+function orb() {
+  const drop = gy - moonY() + 2;
+  if (phase <= 0.5) return { sun: false, x: moonX(), y: moonY() + Math.round(drop * ease(phase / 0.5)), w: 7 };
+  return { sun: true, x: moonX() - 2, y: moonY() - 2 + Math.round(drop * ease((1 - phase) / 0.5)), w: 11 };
+}
+function drawOrb(t) {
+  const o = orb();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, gy); ctx.clip();   // ufkun altına girince görünmez
+  ctx.drawImage(o.sun ? SUN[Math.floor(t / 600) % 2] : MOONI, o.x, o.y);
+  ctx.restore();
+}
+function drawSky(t) {
+  ctx.fillStyle = '#f5f5f5';
+  shooters.forEach(s => {
+    for (let i = 0; i < 7; i++) {
+      ctx.globalAlpha = (1 - phase) * Math.min(1, s.life * 3) * (1 - i / 7);
+      ctx.fillRect(Math.round(s.x + i * 3), Math.round(s.y - i), 1, 1);
+    }
+  });
+  ctx.globalAlpha = (1 - phase) * 0.92;
+  planets.forEach(p => {
+    const x = Math.round(p.x), y = p.y, P = p.P;
+    if (!P.moon) { ctx.drawImage(P.img, x, y); return; }
+    const an = t / 1400, mx = x + P.cx + Math.round(Math.cos(an) * (P.r + 4)), my = y + P.cy + Math.round(Math.sin(an) * 2);
+    ctx.fillStyle = '#9aa2a8';
+    if (Math.sin(an) < 0) ctx.fillRect(mx, my, 2, 2);         // arkadan geçerken gezegen örter
+    ctx.drawImage(P.img, x, y);
+    if (Math.sin(an) >= 0) ctx.fillRect(mx, my, 2, 2);
+  });
+  ctx.globalAlpha = 1 - phase;
+  flyers.forEach(f => {
+    const x = Math.round(f.x), y = Math.round(f.y);
+    if (f.kind === 'ufo') {
+      if (f.bt < 0) {                                          // aşağıya kırmızı ışın
+        ctx.fillStyle = RED;
+        for (let i = 1; i <= 12; i++) { ctx.globalAlpha = (1 - phase) * 0.22 * (1 - i / 14); ctx.fillRect(x + 6 - (i >> 1), y + 7 + i, (i >> 1) * 2 + 1, 1); }
+        ctx.globalAlpha = 1 - phase;
+      }
+      ctx.drawImage(UFO[Math.floor(t / 260) % 2], x, y);
+    } else {
+      const fl = 3 + (Math.floor(t / 70) % 3);                // titreyen alev
+      ctx.fillStyle = RED; ctx.fillRect(x + 13, y + 3, fl, 1);
+      ctx.fillStyle = '#ff9a3c'; ctx.fillRect(x + 13, y + 3, Math.max(1, fl - 2), 1);
+      ctx.fillStyle = RED; ctx.fillRect(x + 12, y + 2, 2, 1); ctx.fillRect(x + 12, y + 4, 2, 1);
+      ctx.drawImage(ROCKET, x, y);
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+
 // eski şerit ölçüleri: oyun hâlâ bu kutuya göre ölçeklenir ama sahne bütün ekrana yayılır
 const STRIP = { s: [480, 160], m: [760, 230], l: [1040, 320] };
-let skyY = 0;
+let skyY = 0, hudY = 0;
 function resize() {
   const vw = stage.clientWidth, vh = stage.clientHeight;
   const sz = STRIP[stage.classList[0]];
@@ -499,6 +760,7 @@ function resize() {
   cv.width = W; cv.height = H;
   gy = Math.floor((top + sh * 0.68) / s);
   skyY = Math.floor(top / s);
+  hudY = Math.ceil(104 / s);                     // puan ve güç yazılarının altı
   BX = Math.floor(left / s) + Math.round(Math.max(22, Math.min(sw / s * 0.14, 90)));
   msg.style.top = Math.round(top + sh * 0.22) + 'px';
 }
@@ -506,13 +768,14 @@ function resize() {
 function reset() {
   by = 0; vy = 0; speed = 95; score = 0; posts = []; gap = 70;
   items = []; itemT = 5 + Math.random() * 5; airJ = 0;
-  phase = 0; phaseTo = 0; game.classList.remove('day');
+  phase = phaseTo = skyLock() ?? 0; game.classList.toggle('day', phase > 0.5);
   for (const k in pw) pw[k] = 0;
-  cheated = CHEAT.olumsuz || CHEAT.kanat;
+  cheated = cheatsOn();
   pebbles = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: 2 + Math.random() * 4 | 0, w: Math.random() < .3 ? 2 : 1 }));
   stars = Array.from({ length: Math.max(18, Math.round(W / 12)) }, () => ({ x: Math.random() * W, y: 3 + Math.random() * Math.max(4, gy - 34) | 0 }));
   clouds = Array.from({ length: 3 }, (_, i) => ({ x: W * (0.2 + i * 0.35), y: skyY + 4 + Math.random() * Math.max(2, gy - skyY - 36) | 0 }));
-  hiEl.textContent = pad(hi); scEl.textContent = pad(0); renderPw(true);
+  resetSky();
+  setNum(hiEl, hi); setScore(0); renderPw(true);
 }
 
 function say(html) { msg.innerHTML = html; }
@@ -526,7 +789,7 @@ function action() {
     reset(); state = 'run'; say(''); SFX.start(); return;
   }
   if (by === 0) { vy = JV; airJ = 0; SFX.jump(); }
-  else if (canDouble() && airJ < 1) { vy = JV * 0.9; airJ++; SFX.jump2(); }
+  else if (canDouble() && airJ < CFG.air) { vy = JV * 0.9; airJ++; SFX.jump2(); }
 }
 
 function spawn() {
@@ -548,6 +811,7 @@ function renderPw(force) {
   for (const k in pw) if (pw[k] > 0) parts.push(`${POWER[k].name} ${pw[k].toFixed(1)}`);
   if (CHEAT.olumsuz) parts.push(L('INVINCIBLE ∞', 'ÖLÜMSÜZ ∞'));
   if (CHEAT.kanat) parts.push(L('DOUBLE JUMP ∞', '2X ZIPLAMA ∞'));
+  if (CFG.spd !== 1) parts.push(L('SPEED ', 'HIZ ') + CFG.spd + 'x');
   if (cheated) parts.push(`<span class="tag">${L('CHEAT', 'HİLE')}</span>`);
   const html = parts.map(p => p.startsWith('<') ? p : `<span>${p}</span>`).join('');
   if (force || html !== pwKey) { pwKey = html; document.getElementById('pw').innerHTML = html; }
@@ -555,21 +819,24 @@ function renderPw(force) {
 
 function step(dt) {
   if (toastT > 0) { toastT -= dt; if (toastT <= 0 && state === 'run') say(''); }
-  if (phase !== phaseTo) phase = phaseTo > phase ? Math.min(1, phase + dt / 1.2) : Math.max(0, phase - dt / 1.2);
+  if (phase !== phaseTo) phase = phaseTo > phase ? Math.min(1, phase + dt / 2.4) : Math.max(0, phase - dt / 2.4);
   if (state !== 'run') return;
 
   speed = Math.min(240, speed + dt * 2.4);
-  const v = speed * (pw.turbo > 0 ? 1.3 : 1);
+  const v = speed * (pw.turbo > 0 ? 1.3 : 1) * CFG.spd;
   const prev = score;
   score += v * dt / 6 * (pw.turbo > 0 ? 2 : 1);
   if (Math.floor(score / 100) > Math.floor(prev / 100)) SFX.point();
   // gece / gündüz: her 500 puanda bir döner
-  if (Math.floor(score / 500) > Math.floor(prev / 500)) phaseTo = 1 - phaseTo;
+  if (CFG.sky === 'cycle' && Math.floor(score / 500) > Math.floor(prev / 500)) phaseTo = 1 - phaseTo;
 
   for (const k in pw) pw[k] = Math.max(0, pw[k] - dt);
 
   // fizik
   if (by > 0 || vy > 0) { vy -= G * dt; by += vy * dt; if (by <= 0) { by = 0; vy = 0; airJ = 0; } }
+  // çok zıplasa da ekranın üstünden çıkmaz: tavana değince düşmeye başlar
+  const ceil = gy - 15;
+  if (by > ceil) { by = ceil; vy = Math.min(vy, 0); }
 
   // engeller
   posts.forEach(p => p.x -= v * dt);
@@ -595,7 +862,7 @@ function step(dt) {
     const m = POWER[it.type].map, iw = m[0].length, ih = m.length;
     const top = gy - it.h - ih, bot = gy - it.h;
     if (it.x < b.x2 && it.x + iw > b.x1 && top < b.y2 && bot > b.y1) {
-      pw[it.type] = POWER[it.type].dur;                     // aynı güç: süre sıfırdan
+      pw[it.type] = CFG.dur[it.type];                     // aynı güç: süre sıfırdan
       SFX.power(); toast(`<b>${POWER[it.type].name}</b> · ${POWER[it.type].what}`);
       return false;
     }
@@ -605,17 +872,18 @@ function step(dt) {
   pebbles.forEach(p => { p.x -= v * dt; if (p.x < -2) { p.x = W + Math.random() * 20; p.y = 2 + Math.random() * 4 | 0; } });
   stars.forEach(st => { st.x -= v * dt * 0.12; if (st.x < -1) { st.x = W; st.y = 3 + Math.random() * Math.max(4, gy - 34) | 0; } });
   clouds.forEach(c => { c.x -= v * dt * 0.15; if (c.x < -14) c.x = W + Math.random() * 40; });
+  stepSky(dt, v);
 
   if (!invincible() && hit()) {
     state = 'over'; overAt = performance.now(); SFX.hit();
     if (!cheated && score > hi) { hi = score; localStorage.setItem('dawshan-hi', Math.floor(hi)); }
-    hiEl.textContent = pad(hi);
+    setNum(hiEl, hi);
     say(L('<big>GAME OVER</big>', '<big>OYUN BİTTİ</big>') + (cheated ? L('cheats were on, best not saved<br>', 'hile açıktı, rekor kaydedilmedi<br>') : '')
       + `<span class="ov"><button type="button" data-a="again">${L('PLAY AGAIN', 'TEKRAR BAŞLA')}</button>`
       + `<button type="button" data-a="quit">${L('EXIT', 'ÇIKIŞ')}</button></span>`
       + (TOUCH ? '' : L('<small><b>space</b> = again · <b>esc</b> = menu</small>', '<small><b>boşluk</b> = tekrar · <b>esc</b> = menü</small>')));
   }
-  scEl.textContent = pad(score);
+  setScore(score);
   renderPw();
 }
 
@@ -624,18 +892,19 @@ function draw(t) {
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   if (game.style.backgroundColor !== bg) game.style.backgroundColor = bg;   // dışarısı da aynı karede
   game.classList.toggle('day', phase > 0.5);
-  // gece: yıldızlar + ay · gündüz: bulutlar
+  // gece: yıldızlar, gezegenler, ay, uçanlar · gündüz: bulutlar
   if (phase < 1) {
     ctx.globalAlpha = 1 - phase;
     ctx.fillStyle = '#5a5a5a'; stars.forEach(st => ctx.fillRect(Math.round(st.x), st.y, 1, 1));
-    MOON.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'X') { ctx.fillStyle = '#d8d8d8'; ctx.fillRect(Math.round(W * 0.8) + x, skyY + 6 + y, 1, 1); } }));
-    ctx.globalAlpha = 1;
+    drawSky(t);
   }
   if (phase > 0) {
     ctx.globalAlpha = phase; ctx.fillStyle = '#d6d6d6';
     clouds.forEach(c => CLOUD.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'X') ctx.fillRect(Math.round(c.x) + x, c.y + y, 1, 1); })));
+
     ctx.globalAlpha = 1;
   }
+  drawOrb(t);
   // zemin
   ctx.fillStyle = fg; ctx.fillRect(0, gy, W, 1);
   ctx.fillStyle = mix('#3a3a3a', '#bdbdbd', phase); pebbles.forEach(p => ctx.fillRect(Math.round(p.x), gy + p.y, p.w, 1));
@@ -669,8 +938,8 @@ function loop(now) {
 /* ---------- hile kodları: F12 > Console ----------
    tavsan.yardim()  tavsan.olumsuz()  tavsan.kanat()  tavsan.kapat() */
 function onCheat() {
-  if (CHEAT.olumsuz || CHEAT.kanat) { cheated = true; SFX.init(); SFX.cheat(); }
-  renderPw(true);
+  if (cheatsOn()) { cheated = true; SFX.init(); SFX.cheat(); }
+  renderPw(true); syncMoon();
 }
 window.tavsan = {
   yardim() {
@@ -679,12 +948,13 @@ window.tavsan = {
     console.log('%ctavsan.kanat()    %c→ ' + L('endless double jump (on/off)', 'sonsuz 2x zıplama (aç/kapa)'), 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
     console.log('%ctavsan.kapat()    %c→ ' + L('turn all cheats off', 'bütün hileleri kapat'), 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
     console.log('%ctavsan.muse()     %c→ ' + L('go to the museum', 'müzeye git'), 'color:#fff;font:12px monospace', 'color:#888;font:12px monospace');
+    console.log('%c' + L('psst: tap the moon at night.', 'psst: gece aya dokun.'), 'color:#d8d8d8;font:12px monospace');
     console.log('%c' + L('a run with cheats on never counts as a best.', 'hile açıkken o turun skoru rekor sayılmaz.'), 'color:#888;font:11px monospace');
     return '( ͡° ͜ʖ ͡°)';
   },
   olumsuz() { CHEAT.olumsuz = !CHEAT.olumsuz; onCheat(); return CHEAT.olumsuz ? L('invincibility ON', 'ölümsüzlük AÇIK') : L('invincibility off', 'ölümsüzlük kapalı'); },
   kanat()   { CHEAT.kanat = !CHEAT.kanat; onCheat(); return CHEAT.kanat ? L('endless double jump ON', 'sonsuz 2x zıplama AÇIK') : L('endless double jump off', 'sonsuz 2x zıplama kapalı'); },
-  kapat()   { CHEAT.olumsuz = CHEAT.kanat = false; onCheat(); return L('cheats off', 'hileler kapalı'); },
+  kapat()   { clearCheats(); return L('cheats off', 'hileler kapalı'); },
   muse()    { location.href = '/muse/'; return L('off to the museum...', 'müzeye gidiliyor...'); },
   muze()    { return this.muse(); }
 };
@@ -702,8 +972,16 @@ function openGame() {
             : L('<b>space</b> / ↑ / tap = jump<br>ESC = menu', '<b>boşluk</b> / ↑ / dokun = zıpla<br>ESC = menü'));
   last = performance.now(); raf = requestAnimationFrame(loop);
   game.focus();
+  // oyun ayrı bir sayfa değil: geçmişe bir adım ekle ki geri tuşu / geri kaydırma sadece oyunu kapatsın
+  if (!(history.state && history.state.game)) history.pushState({ game: 1 }, '');
 }
+// menüden / çıkıştan kapatınca eklenen adımı da geri al; asıl kapatma popstate'te olur
 function closeGame() {
+  if (history.state && history.state.game) history.back(); else shutGame();
+}
+addEventListener('popstate', () => { if (game.classList.contains('open')) shutGame(); });
+if (history.state && history.state.game) history.replaceState(null, '');   // oyunda yenilenen sayfa
+function shutGame() {
   hideMenu();
   game.classList.remove('open', 'day'); game.style.backgroundColor = ''; game.setAttribute('aria-hidden', 'true');
   cancelAnimationFrame(raf); bunny.focus();
@@ -719,7 +997,7 @@ function showMenu() {
   (before === 'over' ? document.getElementById('mRestart') : document.getElementById('mResume')).focus();
   SFX.tick();
 }
-function hideMenu() { menu.classList.remove('open'); stage.classList.remove('dim'); game.classList.remove('paused'); }
+function hideMenu() { document.querySelectorAll('#game .panel').forEach(p => p.classList.remove('open')); stage.classList.remove('dim'); game.classList.remove('paused'); }
 function resume() {
   if (state !== 'pause') return;
   hideMenu(); state = before; last = performance.now(); game.focus(); SFX.tick();
@@ -737,11 +1015,119 @@ msg.addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if (!b || state !== 'over') return;
   if (b.dataset.a === 'again') restart(); else closeGame();
 });
-cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'pause') action(); });
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (state === 'pause') return;
+  if (onMoon(e)) return showMoon();
+  action();
+});
 game.addEventListener('pointerdown', e => {
-  if (!TOUCH || e.target === cv || e.target.closest('button, input, #menu, #bar')) return;
+  if (!TOUCH || e.target === cv || e.target.closest('button, input, .panel, #bar')) return;
   e.preventDefault(); if (state !== 'pause') action();
 });
+
+/* ---------- ay menüsü: gece aya dokununca açılan hileler ---------- */
+const moonEl = document.getElementById('moon');
+const AIR_MAX = 9;                       // kaydırıcının sonu = sınırsız
+const airText = n => n === Infinity ? '∞' : (n + 1) + 'x';
+function onMoon(e) {
+  // ay her zaman açar; güneş sadece döngü kapalı ve hep gündüz seçiliyken (yoksa menüye ulaşılamazdı)
+  const o = orb();
+  if (o.sun && CFG.sky !== 'day') return false;
+  if (o.y > gy - 4) return false;                // ufkun altındaki tutulmaz
+  const r = cv.getBoundingClientRect(), k = W / r.width;
+  const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+  const pad = Math.max(3, Math.ceil(16 * k));   // parmakla da tutturulsun
+  return x >= o.x - pad && x <= o.x + o.w + pad && y >= o.y - pad && y <= o.y + o.w + pad;
+}
+(function buildMoon() {
+
+  const pName = k => POWER[k].name;
+  const dur = k => `<div class="row"><span>${pName(k)}</span><input type="range" min="1" max="60" step="1" data-dur="${k}" aria-label="${pName(k)}"><output id="o-${k}"></output></div>`;
+  moonEl.innerHTML = `
+    <h2 id="cTitle"></h2>
+    <p class="note">${L('best isn’t saved while cheats are on', 'hile açıkken rekor kaydedilmez')}</p>
+    <div class="sec">${L('POWER TIME', 'GÜÇ SÜRESİ')}</div>
+    ${Object.keys(POWER).map(dur).join('')}
+    <div class="sec">${L('GET A POWER NOW', 'HEMEN GÜÇ AL')}</div>
+    <div class="row">${Object.keys(POWER).map(k => `<button type="button" data-give="${k}">${pName(k)}</button>`).join('')}</div>
+    <div class="sec">${L('GAME', 'OYUN')}</div>
+    <div class="row"><span>${L('SPEED', 'HIZ')}</span><input id="cSpd" type="range" min="0.5" max="3" step="0.25" aria-label="${L('speed', 'hız')}"><output id="oSpd"></output></div>
+    <div class="row"><span>${L('SKY', 'GÖKYÜZÜ')}</span>${[['cycle', L('CYCLE', 'DÖNGÜ')], ['night', L('NIGHT', 'GECE')], ['day', L('DAY', 'GÜNDÜZ')]].map(([k, t]) => `<button type="button" data-sky="${k}">${t}</button>`).join('')}</div>
+    <div class="row"><span>${L('WING JUMPS', 'KANAT ZIPLAMA')}</span><input id="cAir" type="range" min="1" max="${AIR_MAX}" step="1" aria-label="${L('wing jumps', 'kanatla zıplama')}"><output id="oAir"></output></div>
+    <div class="row"><span>${L('INVINCIBLE', 'ÖLÜMSÜZ')}</span><button type="button" id="cOl"></button></div>
+    <div class="row"><span>${L('ENDLESS WINGS', 'SONSUZ KANAT')}</span><button type="button" id="cKa"></button></div>
+    <div class="end"><button type="button" id="cClr">${L('RESET', 'SIFIRLA')}</button><button type="button" id="cBack"></button></div>`;
+})();
+function syncMoon() {
+  moonEl.querySelectorAll('[data-dur]').forEach(i => { i.value = CFG.dur[i.dataset.dur]; document.getElementById('o-' + i.dataset.dur).textContent = CFG.dur[i.dataset.dur] + L('s', 'sn'); });
+  document.getElementById('cSpd').value = CFG.spd; document.getElementById('oSpd').textContent = CFG.spd + 'x';
+  document.getElementById('cAir').value = CFG.air === Infinity ? AIR_MAX : CFG.air; document.getElementById('oAir').textContent = airText(CFG.air);
+  [['cOl', CHEAT.olumsuz], ['cKa', CHEAT.kanat]].forEach(([id, on]) => {
+    const b = document.getElementById(id); b.textContent = on ? L('ON', 'AÇIK') : L('OFF', 'KAPALI'); b.classList.toggle('on', on);
+  });
+  moonEl.querySelectorAll('[data-sky]').forEach(b => b.classList.toggle('on', b.dataset.sky === CFG.sky));
+  document.getElementById('cBack').textContent = before === 'over' ? L('CLOSE', 'KAPAT') : L('RESUME', 'DEVAM ET');
+}
+function clearCheats() {
+  CHEAT.olumsuz = CHEAT.kanat = false; Object.assign(CFG.dur, DEF.dur); CFG.spd = DEF.spd; CFG.air = DEF.air; CFG.sky = 'cycle';
+  onCheat();
+}
+function showMoon() {
+  if (state === 'pause') return;
+  before = state; state = 'pause';
+  stage.classList.add('dim'); game.classList.add('paused'); moonEl.classList.add('open'); syncMoon();
+  const sun = orb().sun;
+  document.getElementById('cTitle').innerHTML = `<img src="${(sun ? SUN[0] : MOONI).toDataURL()}" alt="" style="width:${sun ? 18 : 14}px;image-rendering:pixelated">`
+    + (sun ? L('SUN CHEATS', 'GÜNEŞ HİLELERİ') : L('MOON CHEATS', 'AY HİLELERİ'));
+  moonEl.scrollTop = 0; document.getElementById('cBack').focus(); SFX.init(); SFX.cheat();
+}
+moonEl.addEventListener('input', e => {
+  const i = e.target;
+  if (i.dataset.dur) CFG.dur[i.dataset.dur] = +i.value;
+  else if (i.id === 'cSpd') CFG.spd = +i.value;
+  else if (i.id === 'cAir') CFG.air = +i.value >= AIR_MAX ? Infinity : +i.value;
+  if (cheatsOn()) cheated = true;
+  renderPw(true); syncMoon();
+});
+moonEl.addEventListener('change', () => SFX.tick());
+moonEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.give) {                          // süresi menüdeki ayar kadar
+    pw[b.dataset.give] = CFG.dur[b.dataset.give]; cheated = true;
+    SFX.power(); renderPw(true); b.blur(); return;
+  }
+  if (b.dataset.sky) {
+    CFG.sky = b.dataset.sky; if (skyLock() !== null) phaseTo = skyLock();   // döngüye dönünce olduğu yerden devam
+    syncMoon(); SFX.tick(); return;
+  }
+  if (b.id === 'cOl') { CHEAT.olumsuz = !CHEAT.olumsuz; onCheat(); }
+  else if (b.id === 'cKa') { CHEAT.kanat = !CHEAT.kanat; onCheat(); }
+  else if (b.id === 'cClr') { clearCheats(); SFX.tick(); }
+  else if (b.id === 'cBack') resume();
+});
+
+/* ---------- güçler: solda bilgi butonu, hangi güç ne işe yarar ---------- */
+const helpEl = document.getElementById('help');
+function showHelp() {
+  if (state === 'pause') return;
+  before = state; state = 'pause';
+  const n = CFG.air, air = n === Infinity ? L('as many times as you like', 'istediğin kadar') : n === 1 ? L('once more', 'bir kez daha') : L(n + ' more times', n + ' kez daha');
+  const what = {
+    havuc: L('Nothing can hurt you. Run straight through the fences.', 'Hiçbir şey sana zarar veremez, çitlerin içinden geçip gidersin.'),
+    turbo: L('You run faster and every point counts twice.', 'Daha hızlı koşarsın, her puan iki kat sayılır.'),
+    kanat: L(`Jump ${air} while you’re in the air.`, `Havadayken ${air} zıplayabilirsin.`)
+  };
+  const icon = k => bakeMap(POWER[k].map, { X: RED, F: '#f5f5f5', B: '#1f6bff', L: '#8fbcff' }).toDataURL();
+  helpEl.innerHTML = `<h2>${L('POWERS', 'GÜÇLER')}</h2>`
+    + Object.keys(POWER).map(k => `<div class="p"><img src="${icon(k)}" alt="" style="width:${POWER[k].map[0].length * 4}px"><b>${POWER[k].name}<small>${CFG.dur[k]} ${L('s', 'sn')}</small></b><p>${what[k]}</p></div>`).join('')
+    + `<p class="note">${L('They show up on the path now and then; run into one to take it. Taking the same power again starts its time over.', 'Yolda arada bir çıkarlar, üstünden geçince alırsın. Aynı gücü yeniden alırsan süresi baştan başlar.')}</p>`
+    + `<button type="button" id="hBack">${before === 'over' ? L('CLOSE', 'KAPAT') : L('RESUME', 'DEVAM ET')}</button>`;
+  stage.classList.add('dim'); game.classList.add('paused'); helpEl.classList.add('open');
+  helpEl.scrollTop = 0; document.getElementById('hBack').focus(); SFX.tick();
+}
+helpEl.addEventListener('click', e => { if (e.target.closest('#hBack')) resume(); });
+document.getElementById('info').addEventListener('click', e => { e.currentTarget.blur(); showHelp(); });
 
 /* ---------- ayarlar (menünün içinde) ---------- */
 const volEl = document.getElementById('vol'), muteEl = document.getElementById('mute');
